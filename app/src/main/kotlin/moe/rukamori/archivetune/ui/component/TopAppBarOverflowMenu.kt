@@ -74,6 +74,13 @@ fun TopAppBarOverflowMenu(
         )
         OverflowMenuDivider(modifier = Modifier.padding(vertical = 8.dp))
         OverflowAction(
+            label = "Chat",
+            iconRes = R.drawable.chat,
+            contentColor = contentColor,
+            onClick = remember(onSelect) { { onSelect(MainMenuDestination.Chat) } },
+        )
+        OverflowMenuDivider()
+        OverflowAction(
             label = stringResource(R.string.new_releases),
             iconRes = R.drawable.new_release,
             contentColor = contentColor,

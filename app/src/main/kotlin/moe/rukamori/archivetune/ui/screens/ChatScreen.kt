@@ -1,0 +1,177 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+package moe.rukamori.archivetune.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddComment
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Logout
+import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import moe.rukamori.archivetune.chat.ChatConversation
+import moe.rukamori.archivetune.chat.ChatMessage
+import moe.rukamori.archivetune.chat.ChatUiState
+import moe.rukamori.archivetune.chat.ChatViewModel
+
+@Composable
+fun ChatScreen(
+    navController: NavController,
+    viewModel: ChatViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val conversations by viewModel.conversations.collectAsStateWithLifecycle()
+    val messages by viewModel.messages.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
+    var selected by remember { mutableStateOf<ChatConversation?>(null) }
+    var showNewChat by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { viewModel.load() }
+
+    when (val current = state) {
+        ChatUiState.Loading -> LoadingChat()
+        ChatUiState.SignedOut, is ChatUiState.Error -> AuthChat(viewModel, state, busy)
+        is ChatUiState.Ready -> {
+            if (selected == null) {
+                ConversationList(
+                    user = current.user.username,
+                    conversations = conversations,
+                    onBack = { navController.navigateUp() },
+                    onLogout = viewModel::logout,
+                    onNewChat = { showNewChat = true },
+                    onOpen = { selected = it; viewModel.selectConversation(it) },
+                )
+            } else {
+                ConversationDetail(
+                    conversation = selected!!,
+                    messages = messages,
+                    currentUsername = current.user.username,
+                    onBack = { selected = null; viewModel.clearSelection() },
+                    onSend = viewModel::send,
+                )
+                BackHandler { selected = null; viewModel.clearSelection() }
+            }
+            if (showNewChat) {
+                NewChatDialog(busy = busy, onDismiss = { showNewChat = false }) { username ->
+                    showNewChat = false
+                    viewModel.createConversation(username)
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun LoadingChat() = Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+
+@Composable
+private fun AuthChat(viewModel: ChatViewModel, state: ChatUiState, busy: Boolean) {
+    var register by rememberSaveable { mutableStateOf(true) }
+    var username by rememberSaveable { mutableStateOf("") }
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    val error = (state as? ChatUiState.Error)?.message
+    Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center) {
+        Icon(Icons.Outlined.ChatBubbleOutline, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.size(18.dp))
+        Text("Chat da comunidade", style = MaterialTheme.typography.headlineMedium)
+        Text("Converse com outros usuários pelo username.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
+        if (register) OutlinedTextField(displayName, { displayName = it }, label = { Text("Nome de exibição") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(username, { username = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' || c == '.' || c == '-' } }, label = { Text("Username") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+        OutlinedTextField(password, { password = it }, label = { Text("Senha") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+        if (error != null) Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 10.dp))
+        Button(onClick = { viewModel.authenticate(username, password, displayName.ifBlank { username }, register) }, enabled = !busy && username.isNotBlank() && password.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) {
+            if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(if (register) "Criar conta" else "Entrar")
+        }
+        TextButton(onClick = { register = !register }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(if (register) "Já tenho uma conta" else "Criar uma conta") }
+    }
+}
+
+@Composable
+private fun ConversationList(user: String, conversations: List<ChatConversation>, onBack: () -> Unit, onLogout: () -> Unit, onNewChat: () -> Unit, onOpen: (ChatConversation) -> Unit) {
+    Scaffold(topBar = { TopAppBar(title = { Text("Chat") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }, actions = { IconButton(onClick = onNewChat) { Icon(Icons.Outlined.AddComment, "Nova conversa") }; IconButton(onClick = onLogout) { Icon(Icons.Outlined.Logout, "Sair") } }) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            Text("@$user", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
+            if (conversations.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Nenhuma conversa ainda.\nToque em + para começar.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            else LazyColumn { items(conversations, key = { it.id }) { conversation ->
+                val other = conversation.members.firstOrNull { it.username != user }
+                Row(Modifier.fillMaxWidth().clickable { onOpen(conversation) }.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) { Text((other?.displayName ?: other?.username ?: "?").take(1).uppercase()) }
+                    Column(Modifier.padding(start = 14.dp).weight(1f)) { Text(other?.displayName ?: other?.username ?: "Conversa", style = MaterialTheme.typography.titleMedium); Text(conversation.lastMessage?.body ?: "Comece a conversa", maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            } }
+        }
+    }
+}
+
+@Composable
+private fun ConversationDetail(conversation: ChatConversation, messages: List<ChatMessage>, currentUsername: String, onBack: () -> Unit, onSend: (String) -> Unit) {
+    var draft by rememberSaveable { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
+    val other = conversation.members.firstOrNull { it.username != currentUsername }
+    Scaffold(topBar = { TopAppBar(title = { Column { Text(other?.displayName ?: "Chat"); Text("@${other?.username ?: ""}", style = MaterialTheme.typography.labelSmall) } }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }) }, bottomBar = {
+        Row(Modifier.fillMaxWidth().imePadding().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(draft, { draft = it }, placeholder = { Text("Digite uma mensagem…") }, modifier = Modifier.weight(1f), maxLines = 4)
+            FilledIconButton(onClick = { onSend(draft); draft = "" }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Icon(Icons.Outlined.Send, "Enviar") }
+        }
+    }) { padding ->
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp)) {
+            items(messages, key = { it.id }) { message ->
+                val mine = message.sender.username == currentUsername
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                    Text(message.body, color = if (mine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(if (mine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 16.dp, vertical = 11.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewChatDialog(busy: Boolean, onDismiss: () -> Unit, onCreate: (String) -> Unit) {
+    var username by rememberSaveable { mutableStateOf("") }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Nova conversa") }, text = { OutlinedTextField(username, { username = it.lowercase() }, label = { Text("Username do usuário") }, singleLine = true) }, confirmButton = { TextButton(onClick = { onCreate(username.trim()) }, enabled = username.isNotBlank() && !busy) { Text("Iniciar") } }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } })
+}

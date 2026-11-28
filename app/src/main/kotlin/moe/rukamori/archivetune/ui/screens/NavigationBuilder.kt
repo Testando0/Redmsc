@@ -139,6 +139,9 @@ fun NavGraphBuilder.navigationBuilder(
     composable("news") {
         NewsScreen(navController)
     }
+    composable("chat") {
+        ChatScreen(navController)
+    }
     composable(
         route = "view_news/{newsId}",
         arguments =

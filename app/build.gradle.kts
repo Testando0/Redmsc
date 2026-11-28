@@ -26,6 +26,10 @@ fun String.asBuildConfigString(): String =
     }\""
 
 val fallbackDataServerUrl = "archive-tune-admin-remote.vercel.app"
+val chatServerUrl =
+    System.getenv("CHAT_SERVER_URL")?.trim()
+        ?: localProperties.getProperty("CHAT_SERVER_URL")?.trim()
+        ?: "https://yumaplayer-chat.onrender.com"
 val dataServerUrl =
     rootProject
         .file("DataServer.txt")
@@ -91,6 +95,7 @@ android {
         buildConfigField("String", "TOGETHER_BEARER_TOKEN", "\"$togetherBearerToken\"")
 
         buildConfigField("String", "DATA_SERVER_URL", dataServerUrl.asBuildConfigString())
+        buildConfigField("String", "CHAT_SERVER_URL", chatServerUrl.asBuildConfigString())
         buildConfigField("String", "API_BEARER_TOKEN", apiBearerToken.asBuildConfigString())
         buildConfigField("boolean", "GATEKEEPER_ENABLED", "false")
 
@@ -398,6 +403,7 @@ dependencies {
     implementation(libs.webkit)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
+    implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.json)
     implementation(libs.ktor.client.websockets)
     implementation(libs.ktor.server.core)

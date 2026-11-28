@@ -1,0 +1,170 @@
+/*
+ * ArchiveTune (2026)
+ * GPL-3.0 License | Contributors: see git history
+ */
+package moe.rukamori.archivetune.chat
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.http.content.TextContent
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.first
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import moe.rukamori.archivetune.BuildConfig
+import moe.rukamori.archivetune.utils.dataStore
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Serializable
+data class ChatUser(
+    val id: String,
+    val username: String,
+    @SerialName("displayName") val displayName: String,
+)
+
+@Serializable
+data class ChatMessage(
+    val id: String,
+    @SerialName("conversationId") val conversationId: String,
+    val sender: ChatUser,
+    val body: String,
+    @SerialName("createdAt") val createdAt: String,
+)
+
+@Serializable
+data class ChatMember(
+    val id: String,
+    val username: String,
+    @SerialName("displayName") val displayName: String,
+    val role: String = "member",
+)
+
+@Serializable
+data class ChatConversation(
+    val id: String,
+    val kind: String,
+    val title: String? = null,
+    val members: List<ChatMember> = emptyList(),
+    @SerialName("lastMessage") val lastMessage: ChatLastMessage? = null,
+)
+
+@Serializable
+data class ChatLastMessage(
+    val body: String = "",
+    val track: String? = null,
+    @SerialName("senderUsername") val senderUsername: String? = null,
+)
+
+@Serializable
+data class AuthResponse(val token: String, val user: ChatUser)
+@Serializable
+data class UserResponse(val user: ChatUser)
+@Serializable
+data class ConversationsResponse(val conversations: List<ChatConversation>)
+@Serializable
+data class ConversationResponse(val conversation: ChatConversation)
+@Serializable
+data class MessagesResponse(val messages: List<ChatMessage>)
+@Serializable
+data class MessageResponse(val message: ChatMessage)
+@Serializable
+data class AuthRequest(val username: String, val password: String, val displayName: String? = null)
+@Serializable
+data class NewConversationRequest(val kind: String = "private", val memberUsernames: List<String>)
+@Serializable
+data class NewMessageRequest(val body: String)
+
+class ChatException(message: String) : Exception(message)
+
+@Singleton
+class ChatRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val client = HttpClient(OkHttp) {
+        install(ContentNegotiation) { json(this@ChatRepository.json) }
+    }
+    private val baseUrl = BuildConfig.CHAT_SERVER_URL.trimEnd('/')
+    private val tokenKey = stringPreferencesKey("chat_session_token")
+    private val userKey = stringPreferencesKey("chat_session_user")
+
+    suspend fun currentUser(): ChatUser? = context.dataStore.data.first()[userKey]?.let {
+        runCatching { json.decodeFromString<ChatUser>(it) }.getOrNull()
+    }
+
+    suspend fun register(username: String, password: String, displayName: String): ChatUser {
+        val result = request<AuthResponse>("/v1/auth/register", json.encodeToString(AuthRequest(username, password, displayName)))
+        saveSession(result)
+        return result.user
+    }
+
+    suspend fun login(username: String, password: String): ChatUser {
+        val result = request<AuthResponse>("/v1/auth/login", json.encodeToString(AuthRequest(username, password)))
+        saveSession(result)
+        return result.user
+    }
+
+    suspend fun logout() {
+        context.dataStore.edit { it.remove(tokenKey); it.remove(userKey) }
+    }
+
+    suspend fun conversations(): List<ChatConversation> = authorizedGet<ConversationsResponse>("/v1/conversations").conversations
+
+    suspend fun createPrivateConversation(username: String): ChatConversation =
+        authorizedPost<ConversationResponse>("/v1/conversations", json.encodeToString(NewConversationRequest(memberUsernames = listOf(username)))).conversation
+
+    suspend fun messages(conversationId: String): List<ChatMessage> =
+        authorizedGet<MessagesResponse>("/v1/conversations/$conversationId/messages").messages
+
+    suspend fun sendMessage(conversationId: String, body: String): ChatMessage =
+        authorizedPost<MessageResponse>("/v1/conversations/$conversationId/messages", json.encodeToString(NewMessageRequest(body))).message
+
+    private suspend fun saveSession(response: AuthResponse) {
+        context.dataStore.edit {
+            it[tokenKey] = response.token
+            it[userKey] = json.encodeToString(response.user)
+        }
+    }
+
+    private suspend inline fun <reified T> authorizedGet(path: String): T = request(path, null, authorized = true)
+    private suspend inline fun <reified T> authorizedPost(path: String, payload: String): T = request(path, payload, authorized = true)
+
+    private suspend inline fun <reified T> request(path: String, payload: String?, authorized: Boolean = false): T {
+        val response = if (payload == null) {
+            client.get(baseUrl + path) { if (authorized) bearer() }
+        } else {
+            client.post(baseUrl + path) {
+                contentType(ContentType.Application.Json)
+                if (authorized) bearer()
+                setBody(TextContent(payload, ContentType.Application.Json))
+            }
+        }
+        if (response.status != HttpStatusCode.OK && response.status != HttpStatusCode.Created) {
+            val error = runCatching { json.decodeFromString<ApiError>(response.bodyAsText()).error }.getOrNull()
+            throw ChatException(error ?: "chat_request_failed")
+        }
+        return response.body()
+    }
+
+    private suspend fun io.ktor.client.request.HttpRequestBuilder.bearer() {
+        context.dataStore.data.first()[tokenKey]?.let { header("Authorization", "Bearer $it") }
+    }
+
+    @Serializable private data class ApiError(val error: String = "chat_request_failed")
+}
