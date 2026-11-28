@@ -12,6 +12,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -22,6 +24,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.content.TextContent
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -90,6 +94,9 @@ data class NewConversationRequest(val kind: String = "private", val memberUserna
 @Serializable
 data class NewMessageRequest(val body: String)
 
+@Serializable
+private data class ChatSocketEvent(val type: String, val message: ChatMessage? = null)
+
 class ChatException(message: String) : Exception(message)
 
 @Singleton
@@ -99,6 +106,7 @@ class ChatRepository @Inject constructor(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val client = HttpClient(OkHttp) {
         install(ContentNegotiation) { json(this@ChatRepository.json) }
+        install(WebSockets) { pingIntervalMillis = 25_000 }
     }
     private val baseUrl = BuildConfig.CHAT_SERVER_URL.trimEnd('/')
     private val tokenKey = stringPreferencesKey("chat_session_token")
@@ -134,6 +142,21 @@ class ChatRepository @Inject constructor(
 
     suspend fun sendMessage(conversationId: String, body: String): ChatMessage =
         authorizedPost<MessageResponse>("/v1/conversations/$conversationId/messages", json.encodeToString(NewMessageRequest(body))).message
+
+    suspend fun listenForMessages(onMessage: suspend (ChatMessage) -> Unit) {
+        val token = context.dataStore.data.first()[tokenKey] ?: throw ChatException("authentication_required")
+        val websocketUrl = baseUrl
+            .replaceFirst("https://", "wss://")
+            .replaceFirst("http://", "ws://") + "/v1/ws?token=${java.net.URLEncoder.encode(token, Charsets.UTF_8.name())}"
+        client.webSocket(urlString = websocketUrl) {
+            for (frame in incoming) {
+                if (frame is Frame.Text) {
+                    val event = runCatching { json.decodeFromString<ChatSocketEvent>(frame.readText()) }.getOrNull()
+                    event?.message?.let { message -> onMessage(message) }
+                }
+            }
+        }
+    }
 
     private suspend fun saveSession(response: AuthResponse) {
         context.dataStore.edit {

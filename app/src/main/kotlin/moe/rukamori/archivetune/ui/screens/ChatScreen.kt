@@ -118,12 +118,12 @@ private fun AuthChat(viewModel: ChatViewModel, state: ChatUiState, busy: Boolean
         Icon(Icons.Outlined.ChatBubbleOutline, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.size(18.dp))
         Text("Chat da comunidade", style = MaterialTheme.typography.headlineMedium)
-        Text("Converse com outros usuários pelo username.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
+        Text("Crie sua conta e converse em tempo real com a comunidade pelo username.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
         if (register) OutlinedTextField(displayName, { displayName = it }, label = { Text("Nome de exibição") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(username, { username = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' || c == '.' || c == '-' } }, label = { Text("Username") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
         OutlinedTextField(password, { password = it }, label = { Text("Senha") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 10.dp))
-        Button(onClick = { viewModel.authenticate(username, password, displayName.ifBlank { username }, register) }, enabled = !busy && username.isNotBlank() && password.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) {
+        Button(onClick = { viewModel.authenticate(username, password, displayName.ifBlank { username }, register) }, enabled = !busy && username.length >= 3 && password.length >= 8 && (!register || displayName.isNotBlank()), modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) {
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(if (register) "Criar conta" else "Entrar")
         }
         TextButton(onClick = { register = !register }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(if (register) "Já tenho uma conta" else "Criar uma conta") }
@@ -135,7 +135,7 @@ private fun ConversationList(user: String, conversations: List<ChatConversation>
     Scaffold(topBar = { TopAppBar(title = { Text("Chat") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }, actions = { IconButton(onClick = onNewChat) { Icon(Icons.Outlined.AddComment, "Nova conversa") }; IconButton(onClick = onLogout) { Icon(Icons.Outlined.Logout, "Sair") } }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Text("@$user", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
-            if (conversations.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Nenhuma conversa ainda.\nToque em + para começar.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (conversations.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) { Icon(Icons.Outlined.ChatBubbleOutline, null, Modifier.size(42.dp), tint = MaterialTheme.colorScheme.primary); Text("Nenhuma conversa ainda", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)); Text("Toque em + para conversar com alguém pelo username.", textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, start = 28.dp, end = 28.dp)) } }
             else LazyColumn { items(conversations, key = { it.id }) { conversation ->
                 val other = conversation.members.firstOrNull { it.username != user }
                 Row(Modifier.fillMaxWidth().clickable { onOpen(conversation) }.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -156,7 +156,7 @@ private fun ConversationDetail(conversation: ChatConversation, messages: List<Ch
     Scaffold(topBar = { TopAppBar(title = { Column { Text(other?.displayName ?: "Chat"); Text("@${other?.username ?: ""}", style = MaterialTheme.typography.labelSmall) } }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }) }, bottomBar = {
         Row(Modifier.fillMaxWidth().imePadding().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(draft, { draft = it }, placeholder = { Text("Digite uma mensagem…") }, modifier = Modifier.weight(1f), maxLines = 4)
-            FilledIconButton(onClick = { onSend(draft); draft = "" }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Icon(Icons.Outlined.Send, "Enviar") }
+            FilledIconButton(onClick = { onSend(draft); draft = "" }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Icon(Icons.Outlined.Send, "Enviar mensagem") }
         }
     }) { padding ->
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp)) {

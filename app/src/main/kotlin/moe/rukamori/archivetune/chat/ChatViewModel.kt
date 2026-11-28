@@ -69,9 +69,20 @@ class ChatViewModel @Inject constructor(
         activeConversation = conversation.id
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
+            refreshMessagesOnce(conversation.id)
             while (true) {
-                runCatching { repository.messages(conversation.id) }.onSuccess { _messages.value = it }
-                delay(3_000)
+                runCatching {
+                    repository.listenForMessages { message ->
+                        if (message.conversationId == conversation.id && _messages.value.none { it.id == message.id }) {
+                            _messages.value = _messages.value + message
+                        }
+                    }
+                }.onFailure { error ->
+                    if (error is ChatException) _state.value = ChatUiState.Error(errorText(error))
+                    runCatching { repository.messages(conversation.id) }.onSuccess { _messages.value = it }
+                }
+                // Render can hibernate or briefly drop WebSocket connections. Reconnect without losing the chat.
+                delay(1_000)
             }
         }
     }
@@ -111,6 +122,7 @@ class ChatViewModel @Inject constructor(
         "invalid_credentials" -> "Username ou senha inválidos."
         "member_not_found" -> "Usuário não encontrado."
         "private_chat_needs_one_member" -> "Informe um username válido."
+        "cannot_chat_with_self" -> "Escolha outro usuário para iniciar a conversa."
         "invalid_username" -> "Use 3–40 caracteres: letras minúsculas, números, ponto, hífen ou underline."
         "invalid_password" -> "A senha precisa ter pelo menos 8 caracteres."
         else -> error.message ?: "Não foi possível conectar ao servidor."

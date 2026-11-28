@@ -29,7 +29,7 @@ val fallbackDataServerUrl = "archive-tune-admin-remote.vercel.app"
 val chatServerUrl =
     System.getenv("CHAT_SERVER_URL")?.trim()
         ?: localProperties.getProperty("CHAT_SERVER_URL")?.trim()
-        ?: "https://yumaplayer-chat.onrender.com"
+        ?: "https://chatrm-eqjs.onrender.com"
 val dataServerUrl =
     rootProject
         .file("DataServer.txt")
