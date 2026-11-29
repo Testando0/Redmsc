@@ -117,6 +117,21 @@ class ChatViewModel @Inject constructor(
         }
     }
 
+    fun shareTrack(track: ChatTrack, usernames: List<String>) {
+        viewModelScope.launch {
+            val recipients = usernames.map { it.trim().lowercase() }.filter { it.isNotBlank() }.distinct().take(5)
+            if (recipients.isEmpty()) return@launch
+            _busy.value = true
+            runCatching {
+                val conversation = repository.createConversation(recipients, track.title)
+                repository.sendTrack(conversation.id, track)
+            }.onSuccess {
+                refreshConversations()
+            }.onFailure { _state.value = ChatUiState.Error(errorText(it)) }
+            _busy.value = false
+        }
+    }
+
     private fun refreshMessagesOnce(id: String) {
         viewModelScope.launch { runCatching { repository.messages(id) }.onSuccess { _messages.value = it } }
     }

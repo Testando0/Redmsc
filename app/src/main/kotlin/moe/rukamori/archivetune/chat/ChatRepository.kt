@@ -31,6 +31,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.put
 import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.utils.dataStore
 import javax.inject.Inject
@@ -49,6 +52,7 @@ data class ChatMessage(
     @SerialName("conversationId") val conversationId: String,
     val sender: ChatUser,
     val body: String,
+    val track: JsonElement? = null,
     @SerialName("createdAt") val createdAt: String,
 )
 
@@ -95,7 +99,20 @@ data class AuthRequest(val username: String, val password: String, val displayNa
 @Serializable
 data class NewConversationRequest(val kind: String = "private", val memberUsernames: List<String>)
 @Serializable
-data class NewMessageRequest(val body: String)
+data class NewMessageRequest(val body: String, val track: JsonElement? = null)
+
+@Serializable
+data class ChatTrack(
+    val id: String,
+    val title: String,
+    val artists: List<String> = emptyList(),
+    val duration: Int = -1,
+    val thumbnailUrl: String? = null,
+    val albumTitle: String? = null,
+    val albumId: String? = null,
+    val isMusicVideo: Boolean = false,
+    val isPodcast: Boolean = false,
+)
 
 @Serializable
 private data class ChatSocketEvent(val type: String, val message: ChatMessage? = null)
@@ -142,14 +159,30 @@ class ChatRepository @Inject constructor(
 
     suspend fun conversations(): List<ChatConversation> = authorizedGet<ConversationsResponse>("/v1/conversations").conversations
 
-    suspend fun createPrivateConversation(username: String): ChatConversation =
-        authorizedPost<ConversationResponse>("/v1/conversations", json.encodeToString(NewConversationRequest(memberUsernames = listOf(username)))).conversation
+    suspend fun createConversation(usernames: List<String>, title: String? = null): ChatConversation {
+        val members = usernames.map { it.trim().lowercase() }.filter { it.isNotBlank() }.distinct().take(5)
+        val group = members.size > 1
+        val payload = buildJsonObject {
+            put("kind", if (group) "group" else "private")
+            if (group) put("title", title?.take(120) ?: "Música compartilhada")
+            put("memberUsernames", json.encodeToJsonElement(members))
+        }
+        return authorizedPost<ConversationResponse>("/v1/conversations", payload.toString()).conversation
+    }
+
+    suspend fun createPrivateConversation(username: String): ChatConversation = createConversation(listOf(username))
 
     suspend fun messages(conversationId: String): List<ChatMessage> =
         authorizedGet<MessagesResponse>("/v1/conversations/$conversationId/messages").messages
 
     suspend fun sendMessage(conversationId: String, body: String): ChatMessage =
         authorizedPost<MessageResponse>("/v1/conversations/$conversationId/messages", json.encodeToString(NewMessageRequest(body))).message
+
+    suspend fun sendTrack(conversationId: String, track: ChatTrack): ChatMessage =
+        authorizedPost<MessageResponse>(
+            "/v1/conversations/$conversationId/messages",
+            json.encodeToString(NewMessageRequest(body = "🎵", track = json.encodeToJsonElement(track))),
+        ).message
 
     suspend fun listenForMessages(onMessage: suspend (ChatMessage) -> Unit) {
         val token = context.dataStore.data.first()[tokenKey] ?: throw ChatException("authentication_required")
