@@ -115,8 +115,13 @@ class ChatRepository @Inject constructor(
     private val tokenKey = stringPreferencesKey("chat_session_token")
     private val userKey = stringPreferencesKey("chat_session_user")
 
-    suspend fun currentUser(): ChatUser? = context.dataStore.data.first()[userKey]?.let {
-        runCatching { json.decodeFromString<ChatUser>(it) }.getOrNull()
+    /** Restores the login after process/activity recreation. */
+    suspend fun currentUser(): ChatUser? {
+        val preferences = context.dataStore.data.first()
+        val token = preferences[tokenKey]
+        val encodedUser = preferences[userKey]
+        if (token.isNullOrBlank() || encodedUser.isNullOrBlank()) return null
+        return runCatching { json.decodeFromString<ChatUser>(encodedUser) }.getOrNull()
     }
 
     suspend fun register(username: String, password: String, displayName: String): ChatUser {

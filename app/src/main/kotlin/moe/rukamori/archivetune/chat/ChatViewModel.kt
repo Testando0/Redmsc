@@ -61,7 +61,11 @@ class ChatViewModel @Inject constructor(
 
     fun refreshConversations() {
         viewModelScope.launch {
-            runCatching { repository.conversations() }.onSuccess { _conversations.value = it }.onFailure { if (_state.value is ChatUiState.Ready) _state.value = ChatUiState.Error(errorText(it)) }
+            runCatching { repository.conversations() }
+                .onSuccess { _conversations.value = it }
+                // A temporary server/network failure must not turn a valid
+                // persisted login into the authentication screen.
+                .onFailure { if (_state.value !is ChatUiState.Ready) _state.value = ChatUiState.Error(errorText(it)) }
         }
     }
 
