@@ -54,10 +54,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlinx.coroutines.flow.flowOf
+import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.chat.ChatConversation
 import moe.rukamori.archivetune.chat.ChatMessage
 import moe.rukamori.archivetune.chat.ChatUiState
 import moe.rukamori.archivetune.chat.ChatViewModel
+import moe.rukamori.archivetune.constants.MiniPlayerHeight
 
 @Composable
 fun ChatScreen(
@@ -68,6 +71,8 @@ fun ChatScreen(
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val playerConnection = LocalPlayerConnection.current
+    val isPlaying by (playerConnection?.isPlaying ?: flowOf(false)).collectAsStateWithLifecycle(initialValue = false)
     var selected by remember { mutableStateOf<ChatConversation?>(null) }
     var showNewChat by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.load() }
@@ -90,6 +95,7 @@ fun ChatScreen(
                     conversation = selected!!,
                     messages = messages,
                     currentUsername = current.user.username,
+                    musicPlaying = isPlaying,
                     onBack = { selected = null; viewModel.clearSelection() },
                     onSend = viewModel::send,
                 )
@@ -148,13 +154,20 @@ private fun ConversationList(user: String, conversations: List<ChatConversation>
 }
 
 @Composable
-private fun ConversationDetail(conversation: ChatConversation, messages: List<ChatMessage>, currentUsername: String, onBack: () -> Unit, onSend: (String) -> Unit) {
+private fun ConversationDetail(conversation: ChatConversation, messages: List<ChatMessage>, currentUsername: String, musicPlaying: Boolean, onBack: () -> Unit, onSend: (String) -> Unit) {
     var draft by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
     val other = conversation.members.firstOrNull { it.username != currentUsername }
     Scaffold(topBar = { TopAppBar(title = { Column { Text(other?.displayName ?: "Chat"); Text("@${other?.username ?: ""}", style = MaterialTheme.typography.labelSmall) } }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }) }, bottomBar = {
-        Row(Modifier.fillMaxWidth().imePadding().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .padding(horizontal = 10.dp)
+                .padding(bottom = if (musicPlaying) MiniPlayerHeight + 38.dp else 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             OutlinedTextField(draft, { draft = it }, placeholder = { Text("Digite uma mensagem…") }, modifier = Modifier.weight(1f), maxLines = 4)
             FilledIconButton(onClick = { onSend(draft); draft = "" }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Icon(Icons.Outlined.Send, "Enviar mensagem") }
         }
