@@ -9,11 +9,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -50,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.widthIn
@@ -129,7 +134,14 @@ private fun AuthChat(viewModel: ChatViewModel, state: ChatUiState, busy: Boolean
     var displayName by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     val error = (state as? ChatUiState.Error)?.message
-    Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Icon(Icons.Outlined.ChatBubbleOutline, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.size(18.dp))
         Text("Chat da comunidade", style = MaterialTheme.typography.headlineMedium)
@@ -167,21 +179,29 @@ private fun ConversationDetail(conversation: ChatConversation, messages: List<Ch
     var draft by rememberSaveable { mutableStateOf("") }
     val playerConnection = LocalPlayerConnection.current
     val listState = rememberLazyListState()
+    val density = LocalDensity.current
+    val keyboardOpen = WindowInsets.ime.getBottom(density) > 0
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
     val other = conversation.members.firstOrNull { it.username != currentUsername }
-    Scaffold(topBar = { TopAppBar(title = { Column { Text(other?.displayName ?: "Chat"); Text("@${other?.username ?: ""}", style = MaterialTheme.typography.labelSmall) } }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }) }, bottomBar = {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp)
-                .padding(bottom = 10.dp)
-                .offset(y = if (musicPlaying) -(MiniPlayerHeight + 38.dp) else 0.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(draft, { draft = it }, placeholder = { Text("Digite uma mensagem…") }, modifier = Modifier.weight(1f), maxLines = 4)
-            FilledIconButton(onClick = { onSend(draft); draft = "" }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Icon(Icons.Outlined.Send, "Enviar mensagem") }
-        }
-    }) { padding ->
+    Scaffold(
+        modifier = Modifier.imePadding(),
+        topBar = { TopAppBar(title = { Column { Text(other?.displayName ?: "Chat"); Text("@${other?.username ?: ""}", style = MaterialTheme.typography.labelSmall) } }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }) },
+        bottomBar = {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = if (musicPlaying && !keyboardOpen) MiniPlayerHeight + 38.dp else 10.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(draft, { draft = it }, placeholder = { Text("Digite uma mensagem…") }, modifier = Modifier.weight(1f), maxLines = 4)
+                    FilledIconButton(onClick = { onSend(draft); draft = "" }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Icon(Icons.Outlined.Send, "Enviar mensagem") }
+                }
+            }
+        },
+    ) { padding ->
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp)) {
             items(messages, key = { it.id }) { message ->
                 val mine = message.sender.username == currentUsername
