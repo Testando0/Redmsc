@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
@@ -82,6 +83,8 @@ import moe.rukamori.archivetune.LocalDatabase
 import moe.rukamori.archivetune.LocalDownloadUtil
 import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.chat.ChatViewModel
+import moe.rukamori.archivetune.chat.toChatTrack
 import moe.rukamori.archivetune.constants.AodModeEnabledKey
 import moe.rukamori.archivetune.constants.ArchiveTuneCanvasKey
 import moe.rukamori.archivetune.constants.ArtistSeparatorsKey
@@ -94,6 +97,7 @@ import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playback.CanvasArtworkRefetchResult
 import moe.rukamori.archivetune.playback.ExoDownloadService
 import moe.rukamori.archivetune.ui.component.BottomSheetState
+import moe.rukamori.archivetune.ui.component.ChatMusicShareDialog
 import moe.rukamori.archivetune.ui.component.ListDialog
 import moe.rukamori.archivetune.ui.component.MenuAction
 import moe.rukamori.archivetune.ui.component.MenuArtworkStyle
@@ -186,6 +190,24 @@ fun PlayerMenu(
             librarySong?.song?.isLocal == true || mediaMetadata.id.isLocalMediaId()
         }
     val castPlayerMenuAction = rememberCastPlayerMenuAction()
+    val chatViewModel = hiltViewModel<ChatViewModel>()
+    val chatConversations by chatViewModel.conversations.collectAsStateWithLifecycle()
+    var showChatShareDialog by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { chatViewModel.load() }
+
+    if (showChatShareDialog) {
+        ChatMusicShareDialog(
+            track = mediaMetadata.toChatTrack(),
+            suggestions = chatConversations.flatMap { conversation -> conversation.members.map { it.username } }.distinct(),
+            onDismiss = { showChatShareDialog = false },
+            onSend = { recipients ->
+                chatViewModel.shareTrack(mediaMetadata.toChatTrack(), recipients)
+                showChatShareDialog = false
+                Toast.makeText(context, "Música enviada no chat", Toast.LENGTH_SHORT).show()
+            },
+        )
+    }
 
     // Split artists by configured separators
     data class SplitArtist(
@@ -424,6 +446,13 @@ fun PlayerMenu(
                     label = stringResource(R.string.add_to_playlist),
                     icon = R.drawable.playlist_add,
                     onClick = { showChoosePlaylistDialog = true },
+                ),
+            )
+            add(
+                MenuAction(
+                    label = "Enviar no chat",
+                    icon = R.drawable.chat,
+                    onClick = { showChatShareDialog = true },
                 ),
             )
             add(

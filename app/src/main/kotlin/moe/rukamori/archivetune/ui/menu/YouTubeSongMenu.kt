@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.navigation.NavController
@@ -50,6 +51,8 @@ import moe.rukamori.archivetune.LocalDownloadUtil
 import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.LocalSyncUtils
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.chat.ChatViewModel
+import moe.rukamori.archivetune.chat.toChatTrack
 import moe.rukamori.archivetune.constants.ArtistSeparatorsKey
 import moe.rukamori.archivetune.constants.ExternalDownloaderEnabledKey
 import moe.rukamori.archivetune.constants.ExternalDownloaderPackageKey
@@ -62,6 +65,7 @@ import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.playback.ExoDownloadService
 import moe.rukamori.archivetune.playback.queues.YouTubeQueue
 import moe.rukamori.archivetune.ui.component.ListDialog
+import moe.rukamori.archivetune.ui.component.ChatMusicShareDialog
 import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
 import moe.rukamori.archivetune.ui.component.MenuAction
 import moe.rukamori.archivetune.ui.component.MenuArtworkStyle
@@ -103,6 +107,22 @@ fun YouTubeSongMenu(
     val download by LocalDownloadUtil.current.getDownload(song.id).collectAsState(initial = null)
     val coroutineScope = rememberCoroutineScope()
     val syncUtils = LocalSyncUtils.current
+    val chatViewModel = hiltViewModel<ChatViewModel>()
+    val chatConversations by chatViewModel.conversations.collectAsState()
+    var showChatShareDialog by rememberSaveable { mutableStateOf(false) }
+
+    if (showChatShareDialog) {
+        ChatMusicShareDialog(
+            track = song.toMediaMetadata().toChatTrack(),
+            suggestions = chatConversations.flatMap { conversation -> conversation.members.map { it.username } }.distinct(),
+            onDismiss = { showChatShareDialog = false },
+            onSend = { recipients ->
+                chatViewModel.shareTrack(song.toMediaMetadata().toChatTrack(), recipients)
+                showChatShareDialog = false
+                Toast.makeText(context, "Música enviada no chat", Toast.LENGTH_SHORT).show()
+            },
+        )
+    }
     val artists =
         remember {
             song.artists.mapNotNull {
@@ -297,6 +317,11 @@ fun YouTubeSongMenu(
                 label = stringResource(R.string.add_to_playlist),
                 icon = R.drawable.playlist_add,
                 onClick = { showChoosePlaylistDialog = true },
+            ),
+            MenuAction(
+                label = "Enviar no chat",
+                icon = R.drawable.chat,
+                onClick = { chatViewModel.load(); showChatShareDialog = true },
             ),
             MenuAction(
                 label = stringResource(R.string.share),

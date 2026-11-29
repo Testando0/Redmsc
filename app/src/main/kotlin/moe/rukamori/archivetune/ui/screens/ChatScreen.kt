@@ -58,7 +58,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import moe.rukamori.archivetune.LocalPlayerConnection
@@ -67,11 +66,14 @@ import moe.rukamori.archivetune.chat.ChatMessage
 import moe.rukamori.archivetune.chat.ChatTrack
 import moe.rukamori.archivetune.chat.ChatUiState
 import moe.rukamori.archivetune.chat.ChatViewModel
+import moe.rukamori.archivetune.chat.toChatTrack
+import moe.rukamori.archivetune.chat.toMediaMetadata
 import moe.rukamori.archivetune.constants.MiniPlayerHeight
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import coil3.compose.AsyncImage
+import moe.rukamori.archivetune.ui.component.ChatMusicShareDialog
 
 @Composable
 fun ChatScreen(
@@ -202,39 +204,16 @@ private fun ConversationDetail(conversation: ChatConversation, messages: List<Ch
         }
     }
     if (showShareMusic) {
-        MusicShareDialog(
-            track = currentTrack,
+        currentTrack?.let { track -> ChatMusicShareDialog(
+            track = track,
             suggestions = availableRecipients,
             onDismiss = { showShareMusic = false },
-            onSend = { recipients -> showShareMusic = false; currentTrack?.let { onShareTrack(it, recipients) } },
-        )
+            onSend = { recipients -> showShareMusic = false; onShareTrack(track, recipients) },
+        ) }
     }
 }
 
 private val chatJson = Json { ignoreUnknownKeys = true }
-
-private fun MediaMetadata.toChatTrack() = ChatTrack(
-    id = id,
-    title = title,
-    artists = artists.map { it.name },
-    duration = duration,
-    thumbnailUrl = thumbnailUrl,
-    albumTitle = album?.title,
-    albumId = album?.id,
-    isMusicVideo = isMusicVideo,
-    isPodcast = isPodcast,
-)
-
-private fun ChatTrack.toMediaMetadata() = MediaMetadata(
-    id = id,
-    title = title,
-    artists = artists.map { MediaMetadata.Artist(id = null, name = it) },
-    duration = duration,
-    thumbnailUrl = thumbnailUrl,
-    album = albumId?.let { MediaMetadata.Album(it, albumTitle.orEmpty()) },
-    isMusicVideo = isMusicVideo,
-    isPodcast = isPodcast,
-)
 
 @Composable
 private fun MusicMessageCard(track: ChatTrack, onClick: () -> Unit) {
@@ -260,48 +239,6 @@ private fun MusicMessageCard(track: ChatTrack, onClick: () -> Unit) {
         }
         Icon(Icons.Outlined.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 6.dp))
     }
-}
-
-@Composable
-private fun MusicShareDialog(track: ChatTrack?, suggestions: List<String>, onDismiss: () -> Unit, onSend: (List<String>) -> Unit) {
-    var username by rememberSaveable { mutableStateOf("") }
-    var selected by remember { mutableStateOf(setOf<String>()) }
-    val addUsername = {
-        val value = username.trim().lowercase()
-        if (value.isNotBlank() && selected.size < 5) {
-            selected = selected + value
-            username = ""
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Enviar música no chat") },
-        text = {
-            Column(Modifier.heightIn(max = 460.dp)) {
-                if (track != null) {
-                    Text(track.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                    Text(track.artists.joinToString(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                }
-                Text("Selecione até 5 pessoas", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp))
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' || c == '.' || c == '-' } },
-                    label = { Text("Username") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Button(onClick = addUsername, enabled = username.isNotBlank() && selected.size < 5, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Adicionar pessoa") }
-                if (selected.isNotEmpty()) {
-                    Text("Selecionados: ${selected.joinToString()}", color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 10.dp))
-                }
-                suggestions.filterNot { it in selected }.take(8).forEach { suggestion ->
-                    TextButton(onClick = { if (selected.size < 5) selected = selected + suggestion }, enabled = selected.size < 5) { Text("+ @$suggestion") }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { onSend(selected.toList()) }, enabled = selected.isNotEmpty() && track != null) { Text("Enviar") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
-    )
 }
 
 @Composable

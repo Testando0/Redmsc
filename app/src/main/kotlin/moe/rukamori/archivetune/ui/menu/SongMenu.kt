@@ -63,6 +63,8 @@ import moe.rukamori.archivetune.LocalDownloadUtil
 import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.LocalSyncUtils
 import moe.rukamori.archivetune.R
+import moe.rukamori.archivetune.chat.ChatViewModel
+import moe.rukamori.archivetune.chat.toChatTrack
 import moe.rukamori.archivetune.constants.ArtistSeparatorsKey
 import moe.rukamori.archivetune.constants.ExternalDownloaderEnabledKey
 import moe.rukamori.archivetune.constants.ExternalDownloaderPackageKey
@@ -77,6 +79,7 @@ import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.models.toMediaMetadata
 import moe.rukamori.archivetune.playback.ExoDownloadService
 import moe.rukamori.archivetune.playback.queues.YouTubeQueue
+import moe.rukamori.archivetune.ui.component.ChatMusicShareDialog
 import moe.rukamori.archivetune.ui.component.ListDialog
 import moe.rukamori.archivetune.ui.component.LocalBottomSheetPageState
 import moe.rukamori.archivetune.ui.component.MenuAction
@@ -134,6 +137,22 @@ fun SongMenu(
     var refetchIconDegree by remember { mutableFloatStateOf(0f) }
 
     val cacheViewModel = hiltViewModel<CachePlaylistViewModel>()
+    val chatViewModel = hiltViewModel<ChatViewModel>()
+    val chatConversations by chatViewModel.conversations.collectAsState()
+    var showChatShareDialog by rememberSaveable { mutableStateOf(false) }
+
+    if (showChatShareDialog) {
+        ChatMusicShareDialog(
+            track = song.toMediaMetadata().toChatTrack(),
+            suggestions = chatConversations.flatMap { conversation -> conversation.members.map { it.username } }.distinct(),
+            onDismiss = { showChatShareDialog = false },
+            onSend = { recipients ->
+                chatViewModel.shareTrack(song.toMediaMetadata().toChatTrack(), recipients)
+                showChatShareDialog = false
+                Toast.makeText(context, "Música enviada no chat", Toast.LENGTH_SHORT).show()
+            },
+        )
+    }
 
     val rotationAnimation by animateFloatAsState(
         targetValue = refetchIconDegree,
@@ -463,6 +482,11 @@ fun SongMenu(
                 label = addToPlaylistText,
                 icon = R.drawable.playlist_add,
                 onClick = { showChoosePlaylistDialog = true },
+            ),
+            MenuAction(
+                label = "Enviar no chat",
+                icon = R.drawable.chat,
+                onClick = { chatViewModel.load(); showChatShareDialog = true },
             ),
             MenuAction(
                 label = shareText,
