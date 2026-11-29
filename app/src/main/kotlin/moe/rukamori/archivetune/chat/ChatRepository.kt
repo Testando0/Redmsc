@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.utils.dataStore
 import javax.inject.Inject
@@ -71,7 +72,9 @@ data class ChatConversation(
 @Serializable
 data class ChatLastMessage(
     val body: String = "",
-    val track: String? = null,
+    // ChatRM stores shared-track metadata as a JSON object. Keep this field
+    // tolerant because older server responses may still return a string.
+    val track: JsonElement? = null,
     @SerialName("senderUsername") val senderUsername: String? = null,
 )
 
