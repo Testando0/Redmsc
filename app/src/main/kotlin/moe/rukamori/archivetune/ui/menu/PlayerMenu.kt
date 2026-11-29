@@ -84,6 +84,7 @@ import moe.rukamori.archivetune.LocalDownloadUtil
 import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.chat.ChatViewModel
+import moe.rukamori.archivetune.chat.ChatUiState
 import moe.rukamori.archivetune.chat.toChatTrack
 import moe.rukamori.archivetune.constants.AodModeEnabledKey
 import moe.rukamori.archivetune.constants.ArchiveTuneCanvasKey
@@ -192,6 +193,8 @@ fun PlayerMenu(
     val castPlayerMenuAction = rememberCastPlayerMenuAction()
     val chatViewModel = hiltViewModel<ChatViewModel>()
     val chatConversations by chatViewModel.conversations.collectAsStateWithLifecycle()
+    val chatState by chatViewModel.state.collectAsStateWithLifecycle()
+    val currentChatUsername = (chatState as? ChatUiState.Ready)?.user?.username
     var showChatShareDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { chatViewModel.load() }
@@ -199,7 +202,8 @@ fun PlayerMenu(
     if (showChatShareDialog) {
         ChatMusicShareDialog(
             track = mediaMetadata.toChatTrack(),
-            suggestions = chatConversations.flatMap { conversation -> conversation.members.map { it.username } }.distinct(),
+            suggestions = chatConversations.flatMap { conversation -> conversation.members.map { it.username } }
+                .filterNot { it == currentChatUsername }.distinct(),
             onDismiss = { showChatShareDialog = false },
             onSend = { recipients ->
                 chatViewModel.shareTrack(mediaMetadata.toChatTrack(), recipients)

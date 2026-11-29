@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,8 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Logout
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -66,14 +66,11 @@ import moe.rukamori.archivetune.chat.ChatMessage
 import moe.rukamori.archivetune.chat.ChatTrack
 import moe.rukamori.archivetune.chat.ChatUiState
 import moe.rukamori.archivetune.chat.ChatViewModel
-import moe.rukamori.archivetune.chat.toChatTrack
 import moe.rukamori.archivetune.chat.toMediaMetadata
 import moe.rukamori.archivetune.constants.MiniPlayerHeight
 import moe.rukamori.archivetune.extensions.toMediaItem
-import moe.rukamori.archivetune.models.MediaMetadata
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import coil3.compose.AsyncImage
-import moe.rukamori.archivetune.ui.component.ChatMusicShareDialog
 
 @Composable
 fun ChatScreen(
@@ -86,7 +83,6 @@ fun ChatScreen(
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val playerConnection = LocalPlayerConnection.current
     val isPlaying by (playerConnection?.isPlaying ?: flowOf(false)).collectAsStateWithLifecycle(initialValue = false)
-    val currentMetadata by (playerConnection?.mediaMetadata ?: flowOf<MediaMetadata?>(null)).collectAsStateWithLifecycle(initialValue = null)
     var selected by remember { mutableStateOf<ChatConversation?>(null) }
     var showNewChat by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.load() }
@@ -110,11 +106,8 @@ fun ChatScreen(
                     messages = messages,
                     currentUsername = current.user.username,
                     musicPlaying = isPlaying,
-                    currentTrack = currentMetadata?.toChatTrack(),
-                    availableRecipients = conversations.flatMap { conversation -> conversation.members.mapNotNull { member -> member.username.takeUnless { it == current.user.username } } }.distinct(),
                     onBack = { selected = null; viewModel.clearSelection() },
                     onSend = viewModel::send,
-                    onShareTrack = viewModel::shareTrack,
                 )
                 BackHandler { selected = null; viewModel.clearSelection() }
             }
@@ -171,9 +164,8 @@ private fun ConversationList(user: String, conversations: List<ChatConversation>
 }
 
 @Composable
-private fun ConversationDetail(conversation: ChatConversation, messages: List<ChatMessage>, currentUsername: String, musicPlaying: Boolean, currentTrack: ChatTrack?, availableRecipients: List<String>, onBack: () -> Unit, onSend: (String) -> Unit, onShareTrack: (ChatTrack, List<String>) -> Unit) {
+private fun ConversationDetail(conversation: ChatConversation, messages: List<ChatMessage>, currentUsername: String, musicPlaying: Boolean, onBack: () -> Unit, onSend: (String) -> Unit) {
     var draft by rememberSaveable { mutableStateOf("") }
-    var showShareMusic by rememberSaveable { mutableStateOf(false) }
     val playerConnection = LocalPlayerConnection.current
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
@@ -184,11 +176,11 @@ private fun ConversationDetail(conversation: ChatConversation, messages: List<Ch
                 .fillMaxWidth()
                 .imePadding()
                 .padding(horizontal = 10.dp)
-                .padding(bottom = if (musicPlaying) MiniPlayerHeight + 38.dp else 10.dp),
+                .padding(bottom = 10.dp)
+                .offset(y = if (musicPlaying) -(MiniPlayerHeight + 38.dp) else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedTextField(draft, { draft = it }, placeholder = { Text("Digite uma mensagem…") }, modifier = Modifier.weight(1f), maxLines = 4)
-            IconButton(onClick = { showShareMusic = true }, enabled = currentTrack != null, modifier = Modifier.padding(start = 2.dp)) { Icon(Icons.Outlined.MusicNote, "Enviar música no chat") }
             FilledIconButton(onClick = { onSend(draft); draft = "" }, enabled = draft.isNotBlank(), modifier = Modifier.padding(start = 8.dp)) { Icon(Icons.Outlined.Send, "Enviar mensagem") }
         }
     }) { padding ->
@@ -202,14 +194,6 @@ private fun ConversationDetail(conversation: ChatConversation, messages: List<Ch
                 }
             }
         }
-    }
-    if (showShareMusic) {
-        currentTrack?.let { track -> ChatMusicShareDialog(
-            track = track,
-            suggestions = availableRecipients,
-            onDismiss = { showShareMusic = false },
-            onSend = { recipients -> showShareMusic = false; onShareTrack(track, recipients) },
-        ) }
     }
 }
 

@@ -52,6 +52,7 @@ import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.LocalSyncUtils
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.chat.ChatViewModel
+import moe.rukamori.archivetune.chat.ChatUiState
 import moe.rukamori.archivetune.chat.toChatTrack
 import moe.rukamori.archivetune.constants.ArtistSeparatorsKey
 import moe.rukamori.archivetune.constants.ExternalDownloaderEnabledKey
@@ -109,12 +110,15 @@ fun YouTubeSongMenu(
     val syncUtils = LocalSyncUtils.current
     val chatViewModel = hiltViewModel<ChatViewModel>()
     val chatConversations by chatViewModel.conversations.collectAsState()
+    val chatState by chatViewModel.state.collectAsState()
+    val currentChatUsername = (chatState as? ChatUiState.Ready)?.user?.username
     var showChatShareDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showChatShareDialog) {
         ChatMusicShareDialog(
             track = song.toMediaMetadata().toChatTrack(),
-            suggestions = chatConversations.flatMap { conversation -> conversation.members.map { it.username } }.distinct(),
+            suggestions = chatConversations.flatMap { conversation -> conversation.members.map { it.username } }
+                .filterNot { it == currentChatUsername }.distinct(),
             onDismiss = { showChatShareDialog = false },
             onSend = { recipients ->
                 chatViewModel.shareTrack(song.toMediaMetadata().toChatTrack(), recipients)
