@@ -6,7 +6,6 @@ package moe.rukamori.archivetune.chat
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -35,6 +34,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.put
 import moe.rukamori.archivetune.BuildConfig
+import moe.rukamori.archivetune.constants.ChatSessionTokenKey
+import moe.rukamori.archivetune.constants.ChatSessionUserKey
 import moe.rukamori.archivetune.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -129,8 +130,8 @@ class ChatRepository @Inject constructor(
         install(WebSockets) { pingIntervalMillis = 25_000 }
     }
     private val baseUrl = BuildConfig.CHAT_SERVER_URL.trimEnd('/')
-    private val tokenKey = stringPreferencesKey("chat_session_token")
-    private val userKey = stringPreferencesKey("chat_session_user")
+    private val tokenKey = ChatSessionTokenKey
+    private val userKey = ChatSessionUserKey
 
     /** Restores the login after process/activity recreation. */
     suspend fun currentUser(): ChatUser? {

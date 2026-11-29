@@ -31,6 +31,14 @@ private val declaredPreferenceTypes = LinkedHashMap<String, PreferenceValueType>
 val DeclaredPreferenceTypes: Map<String, PreferenceValueType>
     get() = declaredPreferenceTypes
 
+// Chat authentication is intentionally persisted until the user explicitly logs out.
+val ChatSessionTokenKey = stringPreferencesKey("chat_session_token").also {
+    declaredPreferenceTypes[it.name] = PreferenceValueType.STRING
+}
+val ChatSessionUserKey = stringPreferencesKey("chat_session_user").also {
+    declaredPreferenceTypes[it.name] = PreferenceValueType.STRING
+}
+
 private fun <T> declarePreference(
     type: PreferenceValueType,
     key: Preferences.Key<T>,
