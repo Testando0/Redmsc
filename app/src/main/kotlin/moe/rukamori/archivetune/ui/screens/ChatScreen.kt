@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -54,16 +58,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.widthIn
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
+import moe.rukamori.archivetune.LocalPlayerAwareWindowInsets
 import moe.rukamori.archivetune.LocalPlayerConnection
 import moe.rukamori.archivetune.chat.ChatConversation
 import moe.rukamori.archivetune.chat.ChatMessage
@@ -71,7 +74,6 @@ import moe.rukamori.archivetune.chat.ChatTrack
 import moe.rukamori.archivetune.chat.ChatUiState
 import moe.rukamori.archivetune.chat.ChatViewModel
 import moe.rukamori.archivetune.chat.toMediaMetadata
-import moe.rukamori.archivetune.constants.MiniPlayerHeight
 import moe.rukamori.archivetune.extensions.toMediaItem
 import moe.rukamori.archivetune.playback.queues.ListQueue
 import coil3.compose.AsyncImage
@@ -85,8 +87,6 @@ fun ChatScreen(
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
-    val playerConnection = LocalPlayerConnection.current
-    val isPlaying by (playerConnection?.isPlaying ?: flowOf(false)).collectAsStateWithLifecycle(initialValue = false)
     var selected by remember { mutableStateOf<ChatConversation?>(null) }
     var showNewChat by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.load() }
@@ -109,7 +109,6 @@ fun ChatScreen(
                     conversation = selected!!,
                     messages = messages,
                     currentUsername = current.user.username,
-                    musicPlaying = isPlaying,
                     onBack = { selected = null; viewModel.clearSelection() },
                     onSend = viewModel::send,
                 )
@@ -175,22 +174,24 @@ private fun ConversationList(user: String, conversations: List<ChatConversation>
 }
 
 @Composable
-private fun ConversationDetail(conversation: ChatConversation, messages: List<ChatMessage>, currentUsername: String, musicPlaying: Boolean, onBack: () -> Unit, onSend: (String) -> Unit) {
+private fun ConversationDetail(conversation: ChatConversation, messages: List<ChatMessage>, currentUsername: String, onBack: () -> Unit, onSend: (String) -> Unit) {
     var draft by rememberSaveable { mutableStateOf("") }
     val playerConnection = LocalPlayerConnection.current
     val listState = rememberLazyListState()
-    val density = LocalDensity.current
-    val keyboardOpen = WindowInsets.ime.getBottom(density) > 0
     LaunchedEffect(messages.size) { if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex) }
     val other = conversation.members.firstOrNull { it.username != currentUsername }
     Scaffold(
-        modifier = Modifier.imePadding(),
         topBar = { TopAppBar(title = { Column { Text(other?.displayName ?: "Chat"); Text("@${other?.username ?: ""}", style = MaterialTheme.typography.labelSmall) } }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Voltar") } }) },
         bottomBar = {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .padding(bottom = if (musicPlaying && !keyboardOpen) MiniPlayerHeight + 38.dp else 10.dp),
+                    .windowInsetsPadding(
+                        LocalPlayerAwareWindowInsets.current
+                            .only(WindowInsetsSides.Bottom)
+                            .union(WindowInsets.ime),
+                    )
+                    .padding(bottom = 10.dp),
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 10.dp),
