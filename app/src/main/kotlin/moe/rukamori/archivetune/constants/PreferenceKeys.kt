@@ -38,7 +38,6 @@ val ChatSessionTokenKey = stringPreferencesKey("chat_session_token").also {
 val ChatSessionUserKey = stringPreferencesKey("chat_session_user").also {
     declaredPreferenceTypes[it.name] = PreferenceValueType.STRING
 }
-const val ChatAvatarKeyPrefix = "chat_avatar_"
 
 private fun <T> declarePreference(
     type: PreferenceValueType,

@@ -6,7 +6,6 @@ package moe.rukamori.archivetune.chat
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -37,7 +36,6 @@ import kotlinx.serialization.json.put
 import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.constants.ChatSessionTokenKey
 import moe.rukamori.archivetune.constants.ChatSessionUserKey
-import moe.rukamori.archivetune.constants.ChatAvatarKeyPrefix
 import moe.rukamori.archivetune.utils.dataStore
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -47,7 +45,6 @@ data class ChatUser(
     val id: String,
     val username: String,
     @SerialName("displayName") val displayName: String,
-    val avatar: String? = null,
 )
 
 @Serializable
@@ -66,7 +63,6 @@ data class ChatMember(
     val username: String,
     @SerialName("displayName") val displayName: String,
     val role: String = "member",
-    val avatar: String? = null,
 )
 
 @Serializable
@@ -100,7 +96,7 @@ data class MessagesResponse(val messages: List<ChatMessage>)
 @Serializable
 data class MessageResponse(val message: ChatMessage)
 @Serializable
-data class AuthRequest(val username: String, val password: String, val displayName: String? = null, val avatar: String? = null)
+data class AuthRequest(val username: String, val password: String, val displayName: String? = null)
 @Serializable
 data class NewConversationRequest(val kind: String = "private", val memberUsernames: List<String>)
 @Serializable
@@ -143,14 +139,11 @@ class ChatRepository @Inject constructor(
         val token = preferences[tokenKey]
         val encodedUser = preferences[userKey]
         if (token.isNullOrBlank() || encodedUser.isNullOrBlank()) return null
-        return runCatching {
-            val user = json.decodeFromString<ChatUser>(encodedUser)
-            user.copy(avatar = preferences[avatarKey(user.username)] ?: user.avatar)
-        }.getOrNull()
+        return runCatching { json.decodeFromString<ChatUser>(encodedUser) }.getOrNull()
     }
 
-    suspend fun register(username: String, password: String, displayName: String, avatar: String): ChatUser {
-        val result = request<AuthResponse>("/v1/auth/register", json.encodeToString(AuthRequest(username, password, displayName, avatar)))
+    suspend fun register(username: String, password: String, displayName: String): ChatUser {
+        val result = request<AuthResponse>("/v1/auth/register", json.encodeToString(AuthRequest(username, password, displayName)))
         saveSession(result)
         return result.user
     }
@@ -163,18 +156,6 @@ class ChatRepository @Inject constructor(
 
     suspend fun logout() {
         context.dataStore.edit { it.remove(tokenKey); it.remove(userKey) }
-    }
-
-    suspend fun saveAvatar(avatar: String): ChatUser? {
-        val preferences = context.dataStore.data.first()
-        val encoded = preferences[userKey] ?: return null
-        val current = runCatching { json.decodeFromString<ChatUser>(encoded) }.getOrNull() ?: return null
-        val updated = current.copy(avatar = avatar)
-        context.dataStore.edit {
-            it[avatarKey(current.username)] = avatar
-            it[userKey] = json.encodeToString(updated)
-        }
-        return updated
     }
 
     suspend fun conversations(): List<ChatConversation> = authorizedGet<ConversationsResponse>("/v1/conversations").conversations
@@ -220,16 +201,11 @@ class ChatRepository @Inject constructor(
     }
 
     private suspend fun saveSession(response: AuthResponse) {
-        val savedAvatar = context.dataStore.data.first()[avatarKey(response.user.username)]
-        val user = response.user.copy(avatar = savedAvatar ?: response.user.avatar)
         context.dataStore.edit {
             it[tokenKey] = response.token
-            it[userKey] = json.encodeToString(user)
-            user.avatar?.let { avatar -> it[avatarKey(user.username)] = avatar }
+            it[userKey] = json.encodeToString(response.user)
         }
     }
-
-    private fun avatarKey(username: String) = stringPreferencesKey("$ChatAvatarKeyPrefix${username.lowercase()}")
 
     private suspend inline fun <reified T> authorizedGet(path: String): T = request(path, null, authorized = true)
     private suspend inline fun <reified T> authorizedPost(path: String, payload: String): T = request(path, payload, authorized = true)
