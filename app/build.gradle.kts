@@ -233,7 +233,9 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
             isMinifyEnabled = true
-            isShrinkResources = true
+            // Icon previews are resolved dynamically from the generated catalog.
+            // Keep their PNG resources in release builds.
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

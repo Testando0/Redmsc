@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.backup.BackupOperationCoordinator
 import moe.rukamori.archivetune.updates.WhatsNewSection
 import moe.rukamori.archivetune.updates.WhatsNewUseCase
@@ -60,24 +59,10 @@ class WhatsNewViewModel @Inject constructor(
     private var loadJob: Job
 
     init {
-        loadJob = viewModelScope.launch {
-            val version = BuildConfig.VERSION_NAME
-            val shouldShow = try {
-                whatsNew.shouldShow(version)
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (exception: Exception) {
-                Timber.e(exception, "Failed to register installed version")
-                mutableState.value = WhatsNewState.StartupError
-                return@launch
-            }
-            if (!shouldShow) {
-                mutableState.value = WhatsNewState.Hidden
-                return@launch
-            }
-            mutableState.value = WhatsNewState.Showing(version, whatsNew.releasePageUrl(version))
-            loadRelease(version)
-        }
+        // Release notes remain available from the Updates screen, but are not shown
+        // automatically when the app is installed or updated.
+        mutableState.value = WhatsNewState.Hidden
+        loadJob = Job()
     }
 
     fun retry() {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_unique_albums">Álbuns únicos</string>
+    <string name="stats_most_active">Mais ativo</string>
+    <string name="stats_rank">#%1$d</string>
+    <string name="stats_rank_description">Posição %1$d</string>
+    <string name="stats_pause_song">Pausar</string>
+    <string name="stats_period_empty_title">Nada reproduzido neste período</string>
+    <string name="stats_period_empty_message">Escolha outro período ou ouça alguma música para ver os dados.</string>
+    <string name="stats_year_picker_message">Escolha um ano para abrir a retrospectiva.</string>
+</resources>

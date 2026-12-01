@@ -82,6 +82,7 @@ abstract class GenerateIconPackTask : DefaultTask() {
                 val name = entry.requiredString("Name", index)
                 val author = entry.requiredString("Author", index)
                 val source = entry.requiredString("Source", index)
+                val launcherSource = entry.optionalString("LauncherSource").ifEmpty { source }
                 val link = entry.optionalString("Link")
                 val githubAuthorUrl = entry.optionalString("GitHubAuthorUrl")
                 val backgroundMode = entry.optionalString("BackgroundMode")
@@ -100,7 +101,8 @@ abstract class GenerateIconPackTask : DefaultTask() {
                 }
 
                 val sourceFile = resolveSource(source)
-                val analysis = analyzeSvg(sourceFile)
+                val launcherSourceFile = resolveSource(launcherSource)
+                val analysis = analyzeSvg(launcherSourceFile)
                 val hasIntegratedBackground =
                     when (backgroundMode.lowercase()) {
                         "" -> {
@@ -123,13 +125,16 @@ abstract class GenerateIconPackTask : DefaultTask() {
                         }
                     }
                 val drawableName = "icon_pack_$hash"
+                val launcherDrawableName = "${drawableName}_launcher"
                 val targetFile = File(resourcesDirectory, "drawable-nodpi/$drawableName.png")
+                val launcherTargetFile = File(resourcesDirectory, "drawable-nodpi/$launcherDrawableName.png")
                 targetFile.parentFile.mkdirs()
                 rasterizeSvg(sourceFile, targetFile)
+                rasterizeSvg(launcherSourceFile, launcherTargetFile)
                 val backgroundColor =
                     if (configuredBackgroundColor.isEmpty()) {
                         if (hasIntegratedBackground) {
-                            targetFile.readOpaqueCornerColor()
+                            launcherTargetFile.readOpaqueCornerColor()
                                 ?: analysis.recommendedBackgroundColor
                         } else {
                             analysis.recommendedBackgroundColor
@@ -149,7 +154,9 @@ abstract class GenerateIconPackTask : DefaultTask() {
                     "link" to link,
                     "githubAuthorUrl" to githubAuthorUrl,
                     "source" to source,
+                    "launcherSource" to launcherSource,
                     "drawableResourceName" to drawableName,
+                    "launcherDrawableResourceName" to launcherDrawableName,
                     "adaptiveIconResourceName" to drawableName,
                     "roundAdaptiveIconResourceName" to "${drawableName}_round",
                     "backgroundColor" to backgroundColor,
@@ -475,17 +482,16 @@ abstract class GenerateIconPackTask : DefaultTask() {
         val aliases =
             catalog.joinToString(separator = System.lineSeparator()) { entry ->
                 val aliasClassName = entry.getValue("aliasClassName")
-                val adaptiveIconResourceName = entry.getValue("adaptiveIconResourceName")
-                val roundAdaptiveIconResourceName = entry.getValue("roundAdaptiveIconResourceName")
+                val launcherDrawableResourceName = entry.getValue("launcherDrawableResourceName")
                 """
-        <activity-alias
-            android:name="$aliasClassName"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/$adaptiveIconResourceName"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/$roundAdaptiveIconResourceName"
-            android:targetActivity="${targetActivityClassName.get()}">
+                <activity-alias
+                    android:name="$aliasClassName"
+                    android:enabled="false"
+                    android:exported="true"
+                    android:icon="@drawable/$launcherDrawableResourceName"
+                    android:label="@string/app_name"
+                    android:roundIcon="@drawable/$launcherDrawableResourceName"
+                    android:targetActivity="${targetActivityClassName.get()}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -623,7 +629,7 @@ ${aliases.prependIndent("        ")}
     }
 
     private companion object {
-        const val AdaptiveIconForegroundInset = "18dp"
+        const val AdaptiveIconForegroundInset = "0dp"
         const val AccessExternalDtdProperty = "http://javax.xml.XMLConstants/property/accessExternalDTD"
         const val AccessExternalSchemaProperty = "http://javax.xml.XMLConstants/property/accessExternalSchema"
         const val AndroidNamespace = "http://schemas.android.com/apk/res/android"
@@ -638,7 +644,7 @@ ${aliases.prependIndent("        ")}
         const val DarkContrastingBackground = "#FF202124"
         const val ComplexArtworkPathThreshold = 32
         const val ComplexArtworkColorThreshold = 4
-        const val IconRasterSize = 1024
+        const val IconRasterSize = 256
         const val ViewBoxValueCount = 4
         const val FullCanvasCoordinateCount = 8
         const val FullCanvasToleranceRatio = 0.01

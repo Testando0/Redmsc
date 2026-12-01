@@ -23,7 +23,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -96,7 +95,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -113,6 +111,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.graphics.shapes.Morph
@@ -301,7 +300,7 @@ private fun AboutScreenContent(
                             .windowInsetsPadding(playerAwareInsets),
                     contentPadding =
                         PaddingValues(
-                            top = innerPadding.calculateTopPadding() + AboutSpacing.xs,
+                            top = innerPadding.calculateTopPadding() + 32.dp,
                             bottom = SettingsDimensions.ScreenBottomPadding,
                         ),
                     listState = listState,
@@ -757,24 +756,6 @@ private fun AboutSuccessContent(
             }
         }
 
-        item(key = AboutSection.LINKS.name, contentType = "about_links") {
-            AboutContentContainer(modifier = Modifier.aboutEntrance(entrance[AboutSection.LINKS.ordinal])) {
-                AboutLinksSection(
-                    links = model.primaryLinks,
-                    onOpenUri = onOpenUri,
-                )
-            }
-        }
-
-        item(key = AboutSection.PROJECT.name, contentType = "about_project") {
-            AboutContentContainer(modifier = Modifier.aboutEntrance(entrance[AboutSection.PROJECT.ordinal])) {
-                AboutProjectSection(
-                    onOpenTranslationContributors = onOpenTranslationContributors,
-                    onOpenDependencyLicenses = onOpenDependencyLicenses,
-                )
-            }
-        }
-
         item(key = AboutSection.LEAD_DEVELOPER.name, contentType = "about_lead_developer") {
             AboutContentContainer(modifier = Modifier.aboutEntrance(entrance[AboutSection.LEAD_DEVELOPER.ordinal])) {
                 LeadDeveloperSpotlight(
@@ -784,13 +765,14 @@ private fun AboutSuccessContent(
             }
         }
 
-        item(key = AboutSection.TEAM.name, contentType = "about_team") {
-            TeamCarouselSection(
-                title = stringResource(R.string.about_archive_tune_team),
-                members = model.collaborators,
-                onOpenUri = onOpenUri,
-                modifier = Modifier.aboutEntrance(entrance[AboutSection.TEAM.ordinal]),
-            )
+        item(key = AboutSection.COLLABORATORS.name, contentType = "about_collaborators") {
+            AboutContentContainer(modifier = Modifier.aboutEntrance(entrance[AboutSection.COLLABORATORS.ordinal])) {
+                TeamCarouselSection(
+                    title = stringResource(R.string.about_contributors),
+                    members = model.collaborators,
+                    onOpenUri = onOpenUri,
+                )
+            }
         }
 
         item(key = AboutSection.RESPECTERS.name, contentType = "about_respecters") {
@@ -802,16 +784,6 @@ private fun AboutSuccessContent(
             }
         }
 
-        item(key = AboutSection.CONTRIBUTORS.name, contentType = "about_contributors") {
-            AboutContentContainer(modifier = Modifier.aboutEntrance(entrance[AboutSection.CONTRIBUTORS.ordinal])) {
-                ContributorsSection(
-                    state = model.contributorsState,
-                    readMoreUrl = model.contributorsReadMoreUrl,
-                    onOpenProfile = onOpenUri,
-                    onRetry = onRetryContributors,
-                )
-            }
-        }
     }
 }
 
@@ -894,7 +866,7 @@ private fun AboutHero(
     ) {
         AboutHeroEmblem()
         Text(
-            text = stringResource(model.appNameResId),
+            text = "RedMusic",
             style = MaterialTheme.typography.displaySmallEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -902,11 +874,7 @@ private fun AboutHero(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.semantics { heading() },
         )
-        AboutBuildMetadata(
-            versionName = model.versionName,
-            buildHash = model.buildHash,
-            buildVariant = model.buildVariant,
-        )
+            AboutBuildMetadata(versionName = "Platinum")
     }
 }
 
@@ -947,8 +915,6 @@ private fun AboutHeroEmblem(modifier: Modifier = Modifier) {
     val backdropColor = MaterialTheme.colorScheme.tertiaryContainer
     val emblemColor = MaterialTheme.colorScheme.primary
     val iconTint = MaterialTheme.colorScheme.onPrimary
-    val iconColorFilter = remember(iconTint) { ColorFilter.tint(iconTint) }
-
     Box(
         modifier =
             modifier
@@ -990,11 +956,12 @@ private fun AboutHeroEmblem(modifier: Modifier = Modifier) {
                         clip = true
                     }.background(emblemColor),
         )
-        Image(
-            painter = painterResource(R.drawable.about_splash),
-            contentDescription = null,
-            colorFilter = iconColorFilter,
-            modifier = Modifier.size(AboutDimensions.EmblemIconSize),
+        Text(
+            text = "R",
+            color = iconTint,
+            fontSize = 72.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = (-2).sp,
         )
     }
 }
@@ -1002,8 +969,6 @@ private fun AboutHeroEmblem(modifier: Modifier = Modifier) {
 @Composable
 private fun AboutBuildMetadata(
     versionName: String,
-    buildHash: String?,
-    buildVariant: String,
     modifier: Modifier = Modifier,
 ) {
     FlowRow(
@@ -1017,20 +982,6 @@ private fun AboutBuildMetadata(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             emphasized = true,
-        )
-        buildHash?.let { hash ->
-            AboutMetadataPill(
-                text = hash,
-                shape = MaterialTheme.shapes.medium,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        AboutMetadataPill(
-            text = buildVariant,
-            shape = MaterialTheme.shapes.medium,
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }
@@ -1379,30 +1330,9 @@ private fun LeadDeveloperSpotlight(
                     Text(
                         text = stringResource(member.positionResId),
                         style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 2,
+                        maxLines = 5,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-            }
-            if (member.links.size > 0) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(AboutSpacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(AboutSpacing.xs),
-                ) {
-                    repeat(member.links.size) { index ->
-                        val link = member.links[index]
-                        FilledIconButton(
-                            onClick = { onOpenUri(link.url) },
-                            shapes = IconButtonDefaults.shapes(),
-                            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
-                        ) {
-                            Icon(
-                                painter = painterResource(link.iconResId),
-                                contentDescription = stringResource(link.labelResId),
-                                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -1957,12 +1887,9 @@ private fun AboutLeadingIcon(
 
 private enum class AboutSection {
     HERO,
-    LINKS,
-    PROJECT,
     LEAD_DEVELOPER,
-    TEAM,
+    COLLABORATORS,
     RESPECTERS,
-    CONTRIBUTORS,
 }
 
 private val EmblemPolygons =

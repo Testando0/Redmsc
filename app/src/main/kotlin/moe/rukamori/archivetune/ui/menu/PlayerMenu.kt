@@ -500,17 +500,6 @@ fun PlayerMenu(
                         },
                     ),
                 )
-                add(
-                    MenuAction(
-                        label = stringResource(R.string.music_together),
-                        icon = R.drawable.fire,
-                        onClick = {
-                            onDismiss()
-                            playerBottomSheetState.collapseSoft()
-                            navController.navigate("settings/music_together")
-                        },
-                    ),
-                )
             }
             if (isQueueTrigger != true) {
                 add(

@@ -41,11 +41,11 @@ class ChatViewModel @Inject constructor(
         }
     }
 
-    fun authenticate(username: String, password: String, displayName: String, register: Boolean) {
+    fun authenticate(username: String, password: String, displayName: String, avatarKey: String, register: Boolean) {
         viewModelScope.launch {
             _busy.value = true
             runCatching {
-                if (register) repository.register(username, password, displayName) else repository.login(username, password)
+                if (register) repository.register(username, password, displayName, avatarKey) else repository.login(username, password)
             }.onSuccess { user ->
                 _state.value = ChatUiState.Ready(user)
                 refreshConversations()
@@ -54,6 +54,15 @@ class ChatViewModel @Inject constructor(
         }
     }
 
+    fun updateAvatar(avatarKey: String) {
+        viewModelScope.launch {
+            _busy.value = true
+            runCatching { repository.updateAvatar(avatarKey) }
+                .onSuccess { _state.value = ChatUiState.Ready(it); refreshConversations() }
+                .onFailure { _state.value = ChatUiState.Error(errorText(it)) }
+            _busy.value = false
+        }
+    }
     fun logout() {
         refreshJob?.cancel()
         viewModelScope.launch { repository.logout(); _conversations.value = emptyList(); _messages.value = emptyList(); _state.value = ChatUiState.SignedOut }
@@ -144,6 +153,6 @@ class ChatViewModel @Inject constructor(
         "cannot_chat_with_self" -> "Escolha outro usuário para iniciar a conversa."
         "invalid_username" -> "Use 3–40 caracteres: letras minúsculas, números, ponto, hífen ou underline."
         "invalid_password" -> "A senha precisa ter pelo menos 8 caracteres."
-        else -> error.message ?: "Não foi possível conectar ao servidor."
+        else -> "Não foi possível conectar ao chat. Tente novamente em instantes."
     }
 }

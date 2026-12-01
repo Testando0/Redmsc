@@ -16,6 +16,7 @@ import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -45,6 +46,7 @@ data class ChatUser(
     val id: String,
     val username: String,
     @SerialName("displayName") val displayName: String,
+    @SerialName("avatarKey") val avatarKey: String = "astronaut.png",
 )
 
 @Serializable
@@ -62,6 +64,7 @@ data class ChatMember(
     val id: String,
     val username: String,
     @SerialName("displayName") val displayName: String,
+    @SerialName("avatarKey") val avatarKey: String = "astronaut.png",
     val role: String = "member",
 )
 
@@ -96,7 +99,9 @@ data class MessagesResponse(val messages: List<ChatMessage>)
 @Serializable
 data class MessageResponse(val message: ChatMessage)
 @Serializable
-data class AuthRequest(val username: String, val password: String, val displayName: String? = null)
+data class AvatarUpdateRequest(val avatarKey: String)
+@Serializable
+data class AuthRequest(val username: String, val password: String, val displayName: String? = null, val avatarKey: String? = null)
 @Serializable
 data class NewConversationRequest(val kind: String = "private", val memberUsernames: List<String>)
 @Serializable
@@ -142,8 +147,8 @@ class ChatRepository @Inject constructor(
         return runCatching { json.decodeFromString<ChatUser>(encodedUser) }.getOrNull()
     }
 
-    suspend fun register(username: String, password: String, displayName: String): ChatUser {
-        val result = request<AuthResponse>("/v1/auth/register", json.encodeToString(AuthRequest(username, password, displayName)))
+    suspend fun register(username: String, password: String, displayName: String, avatarKey: String): ChatUser {
+        val result = request<AuthResponse>("/v1/auth/register", json.encodeToString(AuthRequest(username, password, displayName, avatarKey)))
         saveSession(result)
         return result.user
     }
@@ -154,6 +159,11 @@ class ChatRepository @Inject constructor(
         return result.user
     }
 
+    suspend fun updateAvatar(avatarKey: String): ChatUser {
+        val result = authorizedPatch<UserResponse>("/v1/me", json.encodeToString(AvatarUpdateRequest(avatarKey)))
+        saveUser(result.user)
+        return result.user
+    }
     suspend fun logout() {
         context.dataStore.edit { it.remove(tokenKey); it.remove(userKey) }
     }
@@ -206,15 +216,18 @@ class ChatRepository @Inject constructor(
             it[userKey] = json.encodeToString(response.user)
         }
     }
+    private suspend fun saveUser(user: ChatUser) { context.dataStore.edit { it[userKey] = json.encodeToString(user) } }
 
     private suspend inline fun <reified T> authorizedGet(path: String): T = request(path, null, authorized = true)
     private suspend inline fun <reified T> authorizedPost(path: String, payload: String): T = request(path, payload, authorized = true)
+    private suspend inline fun <reified T> authorizedPatch(path: String, payload: String): T = request(path, payload, authorized = true, requestMethod = "PATCH")
 
-    private suspend inline fun <reified T> request(path: String, payload: String?, authorized: Boolean = false): T {
+    private suspend inline fun <reified T> request(path: String, payload: String?, authorized: Boolean = false, requestMethod: String = "POST"): T {
         val response = if (payload == null) {
             client.get(baseUrl + path) { if (authorized) bearer() }
         } else {
-            client.post(baseUrl + path) {
+            client.request(baseUrl + path) {
+                this.method = io.ktor.http.HttpMethod.parse(requestMethod)
                 contentType(ContentType.Application.Json)
                 if (authorized) bearer()
                 setBody(TextContent(payload, ContentType.Application.Json))

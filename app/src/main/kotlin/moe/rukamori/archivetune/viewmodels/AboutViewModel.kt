@@ -460,10 +460,10 @@ class AboutViewModel
                     ),
                 leadDeveloper =
                     TeamMember(
-                        avatarUrl = "https://avatars.githubusercontent.com/u/107134739?v=4",
-                        name = "morieattonkatsu",
+                        avatarUrl = "https://avatars.githubusercontent.com/u/315344391?s=400&u=5bbeabc49741993f324f2bff6a8eaa6ec077c5c7&v=4",
+                        name = "Redzin",
                         positionResId = R.string.about_position_lead_dev,
-                        profileUrl = "https://github.com/rukamori",
+                        profileUrl = "https://kuromi-system-tech.onrender.com",
                         links =
                             AboutLinkCollection.of(
                                 AboutLinkUiModel(

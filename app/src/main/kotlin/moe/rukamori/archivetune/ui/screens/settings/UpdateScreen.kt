@@ -178,7 +178,6 @@ fun UpdateScreen(
         )
     val maximumContentWidth = if (useWideLayout) 1_040.dp else 680.dp
     val updateSettingsState by viewModel.state.collectAsStateWithLifecycle()
-    val commitHistoryState by viewModel.commitHistory.collectAsStateWithLifecycle()
     val updateSettingsModel =
         when (val state = updateSettingsState) {
             is UpdateSettingsScreenState.Success -> state.model
@@ -192,7 +191,6 @@ fun UpdateScreen(
     val updateSettingsControlsEnabled = updateSettingsState is UpdateSettingsScreenState.Success
     val updateSettingsErrorRes = (updateSettingsState as? UpdateSettingsScreenState.Error)?.messageRes
     val onUpdateSettingsAction = remember(viewModel) { viewModel::onAction }
-    var isHistoryExpanded by rememberSaveable { mutableStateOf(true) }
     var hasNotificationPermission by remember {
         mutableStateOf(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -214,13 +212,6 @@ fun UpdateScreen(
         }
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val onJoinEarlyAccess = remember(onUpdateSettingsAction) {
-        { onUpdateSettingsAction(UpdateSettingsAction.JoinEarlyAccess) }
-    }
-    val onRetryCommitHistory = remember(onUpdateSettingsAction) {
-        { onUpdateSettingsAction(UpdateSettingsAction.RetryCommitHistory) }
-    }
-
     LaunchedEffect(viewModel, lifecycleOwner, uriHandler) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.events.collect { event ->
@@ -250,24 +241,6 @@ fun UpdateScreen(
     val onCheckForUpdate: () -> Unit = {
         navController.navigate("$AppUpdateRoute?forceRefresh=true") {
             launchSingleTop = true
-        }
-    }
-    val onOpenChangelog: () -> Unit = {
-        navController.navigate("settings/changelog")
-    }
-    val onCommitClick: (CommitUiModel) -> Unit = { commit ->
-        try {
-            uriHandler.openUri(commit.url)
-        } catch (exception: ActivityNotFoundException) {
-            reportException(exception)
-            coroutineScope.launch {
-                snackbarHostState.showSnackbar(context.getString(R.string.error_unknown))
-            }
-        } catch (exception: IllegalArgumentException) {
-            reportException(exception)
-            coroutineScope.launch {
-                snackbarHostState.showSnackbar(context.getString(R.string.error_unknown))
-            }
         }
     }
     val permissionLauncher =
@@ -369,7 +342,6 @@ fun UpdateScreen(
                             currentVersion = BuildConfig.VERSION_NAME,
                             latestVersion = latestVersion,
                             onPrimaryAction = onCheckForUpdate,
-                            onOpenChangelog = onOpenChangelog,
                             modifier = Modifier.weight(1f),
                         )
                         Column(
@@ -383,7 +355,6 @@ fun UpdateScreen(
                                 onAutomaticUpdateChecksChange = onAutomaticUpdateChecksChange,
                                 onUpdateNotificationChange = onUpdateNotificationChange,
                             )
-                            EarlyAccessCard(onJoin = onJoinEarlyAccess)
                         }
                     }
                 }
@@ -394,7 +365,6 @@ fun UpdateScreen(
                         currentVersion = BuildConfig.VERSION_NAME,
                         latestVersion = latestVersion,
                         onPrimaryAction = onCheckForUpdate,
-                        onOpenChangelog = onOpenChangelog,
                         modifier = contentModifier.entranceReveal(rememberEntranceProgress(order = 0)),
                     )
                 }
@@ -407,70 +377,6 @@ fun UpdateScreen(
                         onUpdateNotificationChange = onUpdateNotificationChange,
                         modifier = contentModifier.entranceReveal(rememberEntranceProgress(order = 1)),
                     )
-                }
-                item(key = "early_access", contentType = "early_access") {
-                    EarlyAccessCard(
-                        onJoin = onJoinEarlyAccess,
-                        modifier = contentModifier.entranceReveal(rememberEntranceProgress(order = 2)),
-                    )
-                }
-            }
-
-            item(key = "history_header", contentType = "history_header") {
-                CommitHistoryHeader(
-                    state = commitHistoryState,
-                    isExpanded = isHistoryExpanded,
-                    onToggleExpanded = { isHistoryExpanded = !isHistoryExpanded },
-                    modifier =
-                        contentModifier
-                            .padding(top = 8.dp)
-                            .entranceReveal(rememberEntranceProgress(order = if (useWideLayout) 1 else 3)),
-                )
-            }
-
-            if (isHistoryExpanded) {
-                when (val history = commitHistoryState) {
-                    CommitHistoryState.Loading -> {
-                        item(key = "history_loading", contentType = "history_status") {
-                            CommitHistoryLoading(modifier = historyItemModifier(contentModifier, motionScheme))
-                        }
-                    }
-
-                    CommitHistoryState.Empty -> {
-                        item(key = "history_empty", contentType = "history_status") {
-                            CommitHistoryMessage(
-                                iconRes = R.drawable.github,
-                                message = stringResource(R.string.updates_no_commits),
-                                modifier = historyItemModifier(contentModifier, motionScheme),
-                            )
-                        }
-                    }
-
-                    CommitHistoryState.Error -> {
-                        item(key = "history_error", contentType = "history_status") {
-                            CommitHistoryMessage(
-                                iconRes = R.drawable.error,
-                                message = stringResource(R.string.updates_commits_error),
-                                isError = true,
-                                onRetry = onRetryCommitHistory,
-                                modifier = historyItemModifier(contentModifier, motionScheme),
-                            )
-                        }
-                    }
-
-                    is CommitHistoryState.Content -> {
-                        items(
-                            items = history.groups,
-                            key = { group -> "day_${group.dayStartMillis}_${group.commits.first().sha}" },
-                            contentType = { "commit_day" },
-                        ) { group ->
-                            CommitDayCard(
-                                group = group,
-                                onCommitClick = onCommitClick,
-                                modifier = historyItemModifier(contentModifier, motionScheme),
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -520,7 +426,6 @@ private fun UpdateHero(
     currentVersion: String,
     latestVersion: String?,
     onPrimaryAction: () -> Unit,
-    onOpenChangelog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -668,26 +573,6 @@ private fun UpdateHero(
                             )
                         }
                     }
-                }
-                FilledTonalButton(
-                    onClick = onOpenChangelog,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp),
-                    shapes =
-                        ButtonShapes(
-                            shape = MaterialTheme.shapes.large,
-                            pressedShape = MaterialTheme.shapes.medium,
-                        ),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.newspaper),
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize),
-                    )
-                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(text = stringResource(R.string.view_changelog))
                 }
             }
 
