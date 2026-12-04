@@ -87,8 +87,11 @@ class ChatViewModel @Inject constructor(
                             _messages.value = _messages.value + message
                         }
                     }
-                }.onFailure { error ->
-                    if (error is ChatException) _state.value = ChatUiState.Error(errorText(error))
+                }.onFailure {
+                    // Falha transitória do WebSocket (Render hibernando,
+                    // queda de conexão): mantém a conversa aberta e o loop
+                    // reconecta em 1s. Nunca joga um usuário logado para a
+                    // tela de login com um erro técnico.
                     runCatching { repository.messages(conversation.id) }.onSuccess { _messages.value = it }
                 }
                 // Render can hibernate or briefly drop WebSocket connections. Reconnect without losing the chat.
@@ -142,6 +145,12 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch { runCatching { repository.messages(id) }.onSuccess { _messages.value = it } }
     }
 
+    // Nunca exponha error.message / error.toString() na UI: a mensagem
+    // original de uma exceção pode conter URL, "Socket timeout has
+    // expired", stack trace e outros detalhes técnicos — foi exatamente
+    // isso que vazou na tela de login quando o Render estava dormindo.
+    // Só códigos conhecidos do ChatException viram mensagem específica;
+    // qualquer outra falha (timeout, rede, etc.) vira mensagem genérica.
     private fun errorText(error: Throwable): String = when ((error as? ChatException)?.message) {
         "username_taken" -> "Esse username já está em uso."
         "invalid_credentials" -> "Username ou senha inválidos."
@@ -150,6 +159,8 @@ class ChatViewModel @Inject constructor(
         "cannot_chat_with_self" -> "Escolha outro usuário para iniciar a conversa."
         "invalid_username" -> "Use 3–40 caracteres: letras minúsculas, números, ponto, hífen ou underline."
         "invalid_password" -> "A senha precisa ter pelo menos 8 caracteres."
+        "authentication_required" -> "Sua sessão expirou. Entre novamente."
+        "server_unavailable" -> "O servidor está acordando ou indisponível no momento. Tente novamente em instantes."
         else -> "Não foi possível concluir a operação agora. Tente novamente em instantes."
     }
 }

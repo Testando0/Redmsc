@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
@@ -26,6 +27,7 @@ import io.ktor.http.content.TextContent
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -39,6 +41,7 @@ import moe.rukamori.archivetune.constants.ChatSessionTokenKey
 import moe.rukamori.archivetune.constants.ChatSessionUserKey
 import moe.rukamori.archivetune.constants.ChatAvatarKeyPrefix
 import moe.rukamori.archivetune.utils.dataStore
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -132,6 +135,15 @@ class ChatRepository @Inject constructor(
     private val client = HttpClient(OkHttp) {
         install(ContentNegotiation) { json(this@ChatRepository.json) }
         install(WebSockets) { pingIntervalMillis = 25_000 }
+        install(HttpTimeout) {
+            // O servidor no Render (plano gratuito) hiberna e pode levar
+            // dezenas de segundos para acordar. Com o timeout padrão de
+            // ~10s o login sempre falhava na primeira tentativa com
+            // "Socket timeout has expired".
+            requestTimeoutMillis = 60_000
+            connectTimeoutMillis = 15_000
+            socketTimeoutMillis = 60_000
+        }
     }
     private val baseUrl = BuildConfig.CHAT_SERVER_URL.trimEnd('/')
     private val tokenKey = ChatSessionTokenKey
@@ -235,20 +247,62 @@ class ChatRepository @Inject constructor(
     private suspend inline fun <reified T> authorizedPost(path: String, payload: String): T = request(path, payload, authorized = true)
 
     private suspend inline fun <reified T> request(path: String, payload: String?, authorized: Boolean = false): T {
-        val response = if (payload == null) {
-            client.get(baseUrl + path) { if (authorized) bearer() }
-        } else {
-            client.post(baseUrl + path) {
-                contentType(ContentType.Application.Json)
-                if (authorized) bearer()
-                setBody(TextContent(payload, ContentType.Application.Json))
+        try {
+            val response = if (payload == null) {
+                client.get(baseUrl + path) { if (authorized) bearer() }
+            } else {
+                client.post(baseUrl + path) {
+                    contentType(ContentType.Application.Json)
+                    if (authorized) bearer()
+                    setBody(TextContent(payload, ContentType.Application.Json))
+                }
             }
+            if (response.status != HttpStatusCode.OK && response.status != HttpStatusCode.Created) {
+                val error = runCatching { json.decodeFromString<ApiError>(response.bodyAsText()).error }.getOrNull()
+                // Erro 5xx = servidor fora do ar / acordando: mensagem própria.
+                // Qualquer outro erro do servidor só vaza se for um código
+                // conhecido; texto arbitrário do servidor nunca chega à UI.
+                throw ChatException(
+                    if (response.status.value >= 500) "server_unavailable" else safeServerError(error),
+                )
+            }
+            return response.body()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: ChatException) {
+            throw e
+        } catch (_: IOException) {
+            // Timeout, sem internet, Render hibernando, etc. A mensagem
+            // original (ex.: "Socket timeout has expired [url=...]")
+            // contém URL e detalhes técnicos e nunca pode ir para a UI.
+            throw ChatException("server_unavailable")
+        } catch (_: Exception) {
+            throw ChatException("chat_request_failed")
         }
-        if (response.status != HttpStatusCode.OK && response.status != HttpStatusCode.Created) {
-            val error = runCatching { json.decodeFromString<ApiError>(response.bodyAsText()).error }.getOrNull()
-            throw ChatException(error ?: "chat_request_failed")
-        }
-        return response.body()
+    }
+
+    /**
+     * Só aceita códigos de erro conhecidos do servidor. Qualquer outro
+     * texto (HTML de proxy, stack trace, URL, etc.) vira erro genérico.
+     */
+    private fun safeServerError(raw: String?): String {
+        val code = raw?.trim().orEmpty()
+        return if (code in KNOWN_SERVER_ERRORS) code else "chat_request_failed"
+    }
+
+    companion object {
+        private val KNOWN_SERVER_ERRORS = setOf(
+            "username_taken",
+            "invalid_credentials",
+            "member_not_found",
+            "private_chat_needs_one_member",
+            "cannot_chat_with_self",
+            "invalid_username",
+            "invalid_password",
+            "authentication_required",
+            "chat_request_failed",
+            "server_unavailable",
+        )
     }
 
     private suspend fun io.ktor.client.request.HttpRequestBuilder.bearer() {
