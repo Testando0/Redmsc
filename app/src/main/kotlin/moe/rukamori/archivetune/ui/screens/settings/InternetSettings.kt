@@ -350,7 +350,7 @@ fun InternetSettings(navController: NavController) {
                                         testResult =
                                             context.getString(
                                                 R.string.proxy_connection_failed,
-                                                e.message ?: context.getString(R.string.error_unknown),
+                                                context.getString(R.string.error_unknown),
                                             )
                                     } finally {
                                         testingProxy = false

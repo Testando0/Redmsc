@@ -212,7 +212,7 @@ fun DiscordSettings(navController: NavController) {
             )
         }.onFailure {
             authorizationUiModeName = DiscordAuthorizationUiMode.Failure.name
-            authorizationMessage = it.message ?: context.getString(R.string.discord_authorization_failed)
+            authorizationMessage = context.getString(R.string.discord_authorization_failed)
         }
     }
 
@@ -247,7 +247,7 @@ fun DiscordSettings(navController: NavController) {
                     authorizationUiModeName = DiscordAuthorizationUiMode.Success.name
                     authorizationSession = DiscordOAuthRepository.createAuthorizationSession()
                 }.onFailure {
-                    authorizationMessage = it.message ?: context.getString(R.string.discord_authorization_failed)
+                    authorizationMessage = context.getString(R.string.discord_authorization_failed)
                     authorizationUiModeName = DiscordAuthorizationUiMode.Failure.name
                     authorizationSession = DiscordOAuthRepository.createAuthorizationSession()
                 }
@@ -319,7 +319,7 @@ fun DiscordSettings(navController: NavController) {
     val (button1Label) =
         rememberPreference(
             key = DiscordActivityButton1LabelKey,
-            defaultValue = "Listen on YouTube Music",
+            defaultValue = "Listen on RedMusic",
         )
     val (button1Enabled) =
         rememberPreference(
@@ -329,7 +329,7 @@ fun DiscordSettings(navController: NavController) {
     val (button2Label) =
         rememberPreference(
             key = DiscordActivityButton2LabelKey,
-            defaultValue = "Go to ArchiveTune",
+            defaultValue = "Go to RedMusic",
         )
     val (button2Enabled) =
         rememberPreference(
@@ -354,7 +354,7 @@ fun DiscordSettings(navController: NavController) {
     val (button2CustomUrl) =
         rememberPreference(
             key = DiscordActivityButton2CustomUrlKey,
-            defaultValue = "https://github.com/rukamori/ArchiveTune",
+            defaultValue = "https://github.com/Testando0/Redmsc",
         )
 
     val (activityType, onActivityTypeChange) =
@@ -1208,14 +1208,14 @@ fun RichPresence(
     largeTextCustom: String = "",
     smallImageType: String = "artist",
     smallImageCustomUrl: String = "",
-    button1Label: String = "Listen on YouTube Music",
+    button1Label: String = "Listen on RedMusic",
     button1Enabled: Boolean = true,
     button1UrlSource: String = "songurl",
     button1CustomUrl: String = "",
-    button2Label: String = "Go to ArchiveTune",
+    button2Label: String = "Go to RedMusic",
     button2Enabled: Boolean = true,
     button2UrlSource: String = "custom",
-    button2CustomUrl: String = "https://github.com/rukamori/ArchiveTune",
+    button2CustomUrl: String = "https://github.com/Testando0/Redmsc",
     isPlaying: Boolean = false,
 ) {
     val context = LocalContext.current

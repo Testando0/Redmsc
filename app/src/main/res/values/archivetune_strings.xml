@@ -67,12 +67,12 @@
     <string name="music_recognition_notification_listening_mic_text">Listening through the microphone</string>
     <string name="local_history">Local</string>
     <string name="history_local_summary">Played on this device</string>
-    <string name="history_remote_summary">Synced from YouTube Music</string>
+    <string name="history_remote_summary">Synced from your account</string>
     <string name="history_local_empty_title">No local history yet</string>
     <string name="history_local_empty_desc">Songs you play on this device will show up here.</string>
     <string name="history_remote_loading">Syncing remote history</string>
     <string name="history_remote_empty_title">No remote history available</string>
-    <string name="history_remote_empty_desc">Your synced watch history will appear here after you listen on YouTube Music.</string>
+    <string name="history_remote_empty_desc">Your synced listening history will appear here after you listen with your account.</string>
     <string name="history_remote_error_title">Couldn’t load remote history</string>
     <string name="history_remote_error_desc">Try again in a moment.</string>
     <string name="history_no_results_title">No matching songs</string>
@@ -197,7 +197,7 @@
     <string name="aod_customize_entry_desc">Customize the always-on player screen</string>
     <string name="aod_customize_preview">Live preview</string>
     <string name="aod_customize_mode_enabled">Enable AOD mode</string>
-    <string name="aod_customize_mode_enabled_desc">Allow ArchiveTune to show the always-on player screen</string>
+    <string name="aod_customize_mode_enabled_desc">Allow RedMusic to show the always-on player screen</string>
     <string name="aod_customize_visibility">Visibility</string>
     <string name="aod_customize_show_thumbnail">Show thumbnail</string>
     <string name="aod_customize_show_artist">Show artist</string>
@@ -308,7 +308,7 @@
     <string name="aod_customize_auto_start_screen_off">Display AOD when screen turns off</string>
     <string name="aod_customize_auto_start_screen_off_desc">Automatically show AOD ambient screen when screen turns off during playback</string>
     <string name="aod_customize_screensaver_info_title">System Screen Saver (Charging AOD)</string>
-    <string name="aod_customize_screensaver_info_desc">To activate AOD automatically while charging or docked, go to Android Settings &gt; Display &gt; Screen saver and select ArchiveTune.</string>
+    <string name="aod_customize_screensaver_info_desc">To activate AOD automatically while charging or docked, go to Android Settings &gt; Display &gt; Screen saver and select RedMusic.</string>
     <string name="retry_button">Retry</string>
     <string name="top_music_videos">Top music videos</string>
     <string name="trending">Trending</string>
@@ -323,9 +323,9 @@
     <string name="sync_playlist">Sync playlist</string>
     <string name="playlist_sync_progress_step">%1$d/%2$d Songs</string>
     <string name="playlist_sync_failed">Playlist sync failed: %1$s</string>
-    <string name="library_sync_failed">Couldn’t sync your YouTube Music library</string>
+    <string name="library_sync_failed">Couldn’t sync your library</string>
     <string name="sync_disabled">Sync disabled</string>
-    <string name="allows_for_sync_witch_youtube">Note: This allows for syncing with YouTube Music. This is NOT changeable later.</string>
+    <string name="allows_for_sync_witch_youtube">Note: This allows for syncing with your account. This is NOT changeable later.</string>
     <string name="generating_image">Generating image</string>
     <string name="please_wait">Please wait</string>
     <string name="cancel">Cancel</string>
@@ -397,7 +397,7 @@
     <string name="hide_player_thumbnail">Hide Player Thumbnail</string>
     <string name="hide_player_thumbnail_desc">Replace album artwork with app logo in player</string>
     <string name="crop_thumbnail_to_square">Crop thumbnails to 1:1</string>
-    <string name="crop_thumbnail_to_square_desc">Display YouTube thumbnails in square format instead of 16:9</string>
+    <string name="crop_thumbnail_to_square_desc">Display thumbnails in square format instead of 16:9</string>
     <string name="show_home_category_chips">Show home category chips</string>
     <string name="show_home_category_chips_desc">Show category filter chips on the home screen</string>
     <string name="show_tags_in_library">Show tags in library</string>
@@ -530,11 +530,11 @@
     <string name="storage_folder_selected_restart">Storage folder saved. App will restart in 3 seconds.</string>
     <string name="storage_folder_invalid">Select a valid folder.</string>
     <string name="storage_folder_unsupported">This folder cannot be used by the file-backed media cache.</string>
-    <string name="storage_folder_not_writable">ArchiveTune cannot write cache files in this folder.</string>
+    <string name="storage_folder_not_writable">RedMusic cannot write cache files in this folder.</string>
     <string name="storage_cache_cleared">Cache cleared.</string>
     <string name="storage_cache_clear_failed">Cache could not be cleared. Check SD card access.</string>
-    <string name="storage_cache_clear_warning">Keep ArchiveTune open while cache files are being removed.</string>
-    <string name="storage_overview_label">ArchiveTune is using</string>
+    <string name="storage_cache_clear_warning">Keep RedMusic open while cache files are being removed.</string>
+    <string name="storage_overview_label">RedMusic is using</string>
     <string name="storage_overview_measuring">Measuring storage…</string>
     <string name="storage_overview_empty">Nothing is stored yet. Downloads and caches appear here as you listen.</string>
     <string name="storage_overview_volume_share">%1$s of %2$s</string>
@@ -542,7 +542,7 @@
     <string name="storage_location_used_percent">%1$s used</string>
     <string name="storage_location_change">Change</string>
     <string name="storage_location_current">Current</string>
-    <string name="storage_location_sheet_supporting">Downloads and caches are moved to the new location, then ArchiveTune restarts.</string>
+    <string name="storage_location_sheet_supporting">Downloads and caches are moved to the new location, then RedMusic restarts.</string>
     <string name="storage_section_breakdown">What\'s using space</string>
     <string name="storage_legend_detail">%1$s · %2$s</string>
     <string name="storage_section_cleanup">Automatic cleanup</string>
@@ -571,7 +571,7 @@
     <string name="clear_canvas_cache">Clear canvas cache</string>
     <string name="clear_canvas_cache_dialog">Are you sure you want to clear all cached canvas?</string>
     <string name="disable">Disable</string>
-    <string name="not_logged_in_youtube">Not logged in to YouTube</string>
+    <string name="not_logged_in_youtube">Not logged in to your account</string>
     <string name="default_links">Open supported links</string>
     <string name="open_app_settings_error">Couldn\'t open app settings</string>
     <string name="release_notes">Release notes</string>
@@ -744,7 +744,7 @@
     <string name="theme_discard_text">Your edits to this theme haven\'t been applied yet.</string>
     <string name="theme_discard_confirm">Discard</string>
     <string name="theme_reset_done">Colors reset to default</string>
-    <string name="theme_import_failed_desc">This file isn\'t a valid ArchiveTune theme.</string>
+    <string name="theme_import_failed_desc">This file isn\'t a valid RedMusic theme.</string>
     <string name="theme_hex_invalid">Use 6 or 8 hex digits, like #ED5564</string>
     <string name="theme_seed_colors_desc">Pick a role to edit its seed color</string>
     <string name="theme_editor_mode_hsv" translatable="false">HSV</string>
@@ -782,7 +782,7 @@
     <string name="backup_category_settings">App Settings</string>
     <string name="backup_category_settings_desc">Appearance, playback &amp; preferences</string>
     <string name="backup_category_account">Account Details</string>
-    <string name="backup_category_account_desc">YouTube, Spotify, Last.fm, Libre.fm, Discord &amp; proxy credentials</string>
+    <string name="backup_category_account_desc">Account, Spotify, Last.fm, Libre.fm, Discord &amp; proxy credentials</string>
     <string name="backup_category_downloads">Re-download offline songs</string>
     <string name="backup_category_downloads_desc">Will be downloaded again on restore</string>
     <string name="internal_service">Internal Service</string>
@@ -798,14 +798,14 @@
     <string name="import_priority_setting_title">Import Source Priority</string>
     <string name="import_priority_setting_desc">Choose where imported songs are matched.</string>
     <string name="import_priority_local_first">Local First</string>
-    <string name="import_priority_local_first_desc">Search the local library first, then YouTube Music when no match is found.</string>
-    <string name="import_priority_youtube_only">YouTube Music Only</string>
-    <string name="import_priority_youtube_only_desc">Skip local library matching and search YouTube Music directly.</string>
+    <string name="import_priority_local_first_desc">Search the local library first, then the catalog when no match is found.</string>
+    <string name="import_priority_youtube_only">Catalog Only</string>
+    <string name="import_priority_youtube_only_desc">Skip local library matching and search the catalog directly.</string>
     <string name="import_source_local">Local Library</string>
-    <string name="import_source_youtube">YouTube Music</string>
+    <string name="import_source_youtube">Catalog</string>
     <string name="import_source_unresolved">Not Found</string>
     <string name="import_review_title">Import Review</string>
-    <string name="import_review_summary">%1$d local · %2$d YouTube Music · %3$d unresolved</string>
+    <string name="import_review_summary">%1$d local · %2$d catalog · %3$d unresolved</string>
     <string name="import_review_skipped">%1$d skipped</string>
     <string name="import_skip_song">Skip</string>
     <string name="import_include_song">Include</string>
@@ -817,11 +817,11 @@
     <string name="import_filter_unresolved">Unresolved</string>
     <string name="import_search_query">Search title and artist</string>
     <string name="import_search_local">Search Local</string>
-    <string name="import_search_youtube">Search YouTube</string>
+    <string name="import_search_youtube">Search the catalog</string>
     <string name="import_no_search_results">No matching songs found.</string>
     <string name="import_matched_to">Matched to: %1$s — %2$s</string>
     <string name="change_song_source">Change source</string>
-    <string name="change_song_source_desc">Replace this playlist entry from Local or YouTube Music.</string>
+    <string name="change_song_source_desc">Replace this playlist entry from Local or the catalog.</string>
     <string name="replace_song">Replace song</string>
     <string name="song_source_changed">Song source changed.</string>
     <string name="song_source_change_failed">Couldn’t change the song source.</string>
@@ -894,7 +894,7 @@
     <string name="about_position_developers">Developer | Team</string>
     <string name="about_position_yuki">dummy reze | Admin</string>
     <string name="about_position_mo_agamy">Base Framework | Metrolist</string>
-    <string name="about_position_zion_huang">Creator of InnerTune · Foundation for Metrolist, ArchiveTune, and other forks</string>
+    <string name="about_position_zion_huang">Creator of InnerTune</string>
     <string name="about_position_boidushya">Creator of BetterLyrics Provider</string>
     <string name="about_position_lrcred">Synced lyrics provider · Word-timed TTML lyrics API</string>
     <string name="about_content_desc_github">GitHub</string>
@@ -1065,7 +1065,7 @@
     <string name="search_suggested_songs">Songs for you</string>
     <string name="search_suggested_artists">Artists to explore</string>
     <string name="search_trending_albums">Trending albums</string>
-    <string name="search_results_loading">Searching YouTube Music…</string>
+    <string name="search_results_loading">Searching the catalog…</string>
     <string name="search_results_empty_title">No results for “%1$s”</string>
     <string name="search_results_empty_message">Try different keywords or another filter.</string>
     <string name="search_results_failed">Couldn’t load results</string>

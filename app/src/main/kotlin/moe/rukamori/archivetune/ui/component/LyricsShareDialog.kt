@@ -267,7 +267,7 @@ fun LyricsShareImageDialog(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                exportError = context.getString(R.string.lyrics_share_export_failed, e.message.orEmpty())
+                exportError = context.getString(R.string.lyrics_share_export_failed, context.getString(R.string.error_unknown))
             } finally {
                 isSharing = false
             }

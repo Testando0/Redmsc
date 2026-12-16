@@ -75,11 +75,8 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,7 +84,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -97,7 +93,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,7 +103,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.graphics.shapes.Morph
 import androidx.media3.common.PlaybackException
 import kotlinx.coroutines.delay
-import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.modules.ModuleCheckStatus
 import moe.rukamori.archivetune.playback.ConsultedModule
@@ -161,55 +155,11 @@ fun PlaybackErrorDialog(
     onLogin: () -> Unit,
 ) {
     val error = failure.error
-    val source = failure.source
-    val clipboard = LocalClipboardManager.current
     val animate = rememberPlaybackErrorMotionEnabled()
     val errorInfo = remember(error) { error.toPlaybackErrorInfo() }
-    val step = remember(errorInfo.kind, source) { playbackFailureStep(errorInfo.kind, source) }
-    val copy = playbackErrorCopy(errorInfo.kind, errorInfo.httpCode, error)
-    val presentation = source?.let { playbackSourcePresentation(it, step) }
-    val codeLabel = stringResource(R.string.playback_error_code)
-    val httpLabel = stringResource(R.string.playback_error_http)
-    val messageLabel = stringResource(R.string.playback_error_message)
-    val causeLabel = stringResource(R.string.playback_error_cause)
-    val sourceLabel = stringResource(R.string.source)
-    val appVersionLabel = stringResource(R.string.playback_error_app_version_label)
-    val appVersionValue =
-        stringResource(R.string.playback_error_app_version_value, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-    val appVersionLine =
-        stringResource(R.string.playback_error_app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-    val sourceSummary = presentation?.let { listOfNotNull(it.name, it.subtitle).joinToString(" · ") }
-    val codeValue = "${error.errorCodeName} (${error.errorCode})"
-    val detailRows =
-        remember(codeValue, errorInfo.httpCode, sourceSummary, appVersionValue, codeLabel, httpLabel, sourceLabel, appVersionLabel) {
-            buildList {
-                add(PlaybackErrorDetailRow("code", codeLabel, codeValue))
-                errorInfo.httpCode?.let { add(PlaybackErrorDetailRow("http", httpLabel, it.toString())) }
-                sourceSummary?.let { add(PlaybackErrorDetailRow("source", sourceLabel, it)) }
-                add(PlaybackErrorDetailRow("version", appVersionLabel, appVersionValue))
-            }
-        }
-    val causeChain = remember(error, messageLabel, causeLabel) { playbackErrorCauseChain(error, messageLabel, causeLabel) }
-    val report =
-        remember(error, copy.reason, appVersionLine, codeValue, source, step, causeChain) {
-            buildString {
-                appendLine(appVersionLine)
-                appendLine(copy.reason)
-                appendLine("$codeLabel: $codeValue")
-                errorInfo.httpCode?.let { appendLine("$httpLabel: $it") }
-                source?.let { appendLine("$sourceLabel: ${playbackFailureSourceReport(it)}") }
-                appendLine("step=${step?.name ?: "UNKNOWN"}")
-                causeChain.forEach {
-                    appendLine()
-                    appendLine(it)
-                }
-            }.trim()
-        }
-    var copiedKey by remember(report) { mutableStateOf<String?>(null) }
-    val onCopy: (String, String) -> Unit = { key, value ->
-        clipboard.setText(AnnotatedString(value))
-        copiedKey = key
-    }
+    // Only ready-made generic copy reaches the user: never error.message,
+    // cause chains, error codes or HTTP codes.
+    val copy = playbackErrorCopy(errorInfo.kind)
 
     BasicAlertDialog(
         onDismissRequest = {},
@@ -1209,18 +1159,12 @@ private fun PlaybackErrorActions(
 }
 
 @Composable
-private fun playbackErrorCopy(
-    kind: PlaybackErrorKind,
-    httpCode: Int?,
-    error: PlaybackException,
-): PlaybackErrorCopy {
+private fun playbackErrorCopy(kind: PlaybackErrorKind): PlaybackErrorCopy {
     val unknown = stringResource(R.string.playback_error_unknown)
     val noInternet = stringResource(R.string.playback_error_no_internet)
     val timeout = stringResource(R.string.error_timeout)
     val noStream = stringResource(R.string.error_no_stream)
     val malformed = stringResource(R.string.error_malformed_stream)
-    val codeLabel = stringResource(R.string.playback_error_code)
-    val httpLabel = stringResource(R.string.playback_error_http)
     val loginRefresh = stringResource(R.string.playback_requires_youtube_music_login_refresh)
     val confirmation = stringResource(R.string.playback_requires_youtube_music_confirmation)
     return when (kind) {
@@ -1252,7 +1196,7 @@ private fun playbackErrorCopy(
             PlaybackErrorCopy(
                 stringResource(R.string.playback_error_decoder_title),
                 stringResource(R.string.playback_error_hint_decoder),
-                "$unknown ($codeLabel ${error.errorCode})",
+                unknown,
                 R.drawable.graphic_eq,
             )
         }
@@ -1260,12 +1204,8 @@ private fun playbackErrorCopy(
         PlaybackErrorKind.Http -> {
             PlaybackErrorCopy(
                 stringResource(R.string.playback_error_http_title),
-                if (httpCode != null) {
-                    stringResource(R.string.playback_error_hint_http, httpCode)
-                } else {
-                    stringResource(R.string.playback_error_hint_unknown)
-                },
-                "$unknown ($httpLabel $httpCode)",
+                stringResource(R.string.playback_error_hint_server),
+                unknown,
                 R.drawable.error,
             )
         }
@@ -1274,9 +1214,7 @@ private fun playbackErrorCopy(
             PlaybackErrorCopy(
                 unknown,
                 stringResource(R.string.playback_error_hint_unknown),
-                error.cause?.message?.takeIf { it.isNotBlank() }
-                    ?: error.message?.takeIf { it.isNotBlank() }
-                    ?: unknown,
+                unknown,
                 R.drawable.error,
             )
         }
@@ -1303,7 +1241,7 @@ private fun playbackSourcePresentation(
                 verdict =
                     when {
                         source.moduleMessage != null ->
-                            stringResource(R.string.playback_error_verdict_module_message, source.name, source.moduleMessage)
+                            stringResource(R.string.playback_error_verdict_module)
                         source.preparationFailed -> stringResource(R.string.playback_error_verdict_module_preparation)
                         step == PlaybackFailureStep.Device -> stringResource(R.string.playback_error_verdict_module_device)
                         step == PlaybackFailureStep.Connection -> stringResource(R.string.playback_error_verdict_connection, source.name)
@@ -1433,23 +1371,13 @@ private fun playbackFailureSourceReport(source: PlaybackFailureSource): String =
         }
     }
 
+// Internal causes/messages are never shown to the user.
+@Suppress("UNUSED_PARAMETER")
 private fun playbackErrorCauseChain(
     error: PlaybackException,
     messageLabel: String,
     causeLabel: String,
-): List<String> =
-    buildList {
-        error.message?.trim()?.takeIf(String::isNotBlank)?.let { add("$messageLabel: $it") }
-        var throwable: Throwable? = error.cause
-        var depth = 0
-        while (throwable != null && depth < PlaybackErrorMaxCauseDepth) {
-            val name = throwable.javaClass.simpleName.ifBlank { throwable.javaClass.name }
-            val message = throwable.message?.trim().orEmpty()
-            add("$causeLabel: $name${if (message.isNotBlank()) ": $message" else ""}")
-            throwable = throwable.cause
-            depth++
-        }
-    }
+): List<String> = emptyList()
 
 private const val PlaybackErrorReportKey = "report"
 private val PlaybackErrorCompactMaxWidth: Dp = 460.dp
@@ -1477,4 +1405,3 @@ private const val PlaybackErrorImpactRotation = 30f
 private val PlaybackErrorSourceAvatarSize: Dp = 56.dp
 private val PlaybackErrorSourceIconSize: Dp = 26.dp
 private const val PlaybackErrorPrimaryActionWeight = 1.4f
-private const val PlaybackErrorMaxCauseDepth = 6

@@ -7,12 +7,15 @@
 
 package moe.rukamori.archivetune.viewmodels
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.innertube.YouTube
 import moe.rukamori.archivetune.innertube.pages.ChartsPage
 import javax.inject.Inject
@@ -20,7 +23,9 @@ import javax.inject.Inject
 @HiltViewModel
 class ChartsViewModel
     @Inject
-    constructor() : ViewModel() {
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : ViewModel() {
         private val _chartsPage = MutableStateFlow<ChartsPage?>(null)
         val chartsPage = _chartsPage.asStateFlow()
 
@@ -40,7 +45,7 @@ class ChartsViewModel
                     .onSuccess { page ->
                         _chartsPage.value = page
                     }.onFailure { e ->
-                        _error.value = "Failed to load charts: ${e.message}"
+                        _error.value = context.getString(R.string.generic_error)
                     }
 
                 _isLoading.value = false
@@ -60,7 +65,7 @@ class ChartsViewModel
                                     continuation = newPage.continuation,
                                 )
                         }.onFailure { e ->
-                            _error.value = "Failed to load more: ${e.message}"
+                            _error.value = context.getString(R.string.generic_error)
                         }
                     _isLoading.value = false
                 }

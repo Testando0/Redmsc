@@ -190,7 +190,7 @@ class SpotifyLibraryRepository
                     throw error
                 } catch (error: Throwable) {
                     reportException(error)
-                    _errorMessage.value = error.message
+                    _errorMessage.value = context.getString(R.string.generic_error)
                     _playlists.value
                 } finally {
                     _isRefreshing.value = false

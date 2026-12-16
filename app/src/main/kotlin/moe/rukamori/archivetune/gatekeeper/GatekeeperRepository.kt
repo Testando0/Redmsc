@@ -16,7 +16,6 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
@@ -25,7 +24,6 @@ import kotlinx.coroutines.sync.withLock
 import moe.rukamori.archivetune.BuildConfig
 import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.innertube.NetworkGatekeeper
-import org.json.JSONObject
 import timber.log.Timber
 import java.io.IOException
 import javax.inject.Inject
@@ -101,8 +99,9 @@ class GatekeeperRepository
                     GatekeeperResult.Allowed
                 } else {
                     Timber.w("Gatekeeper denied network access with HTTP ${response.status.value}")
+                    // Never surface a server-provided message to the user.
                     blocked(
-                        message = resolveWarningMessage(response.bodyAsText(), fallbackMessage),
+                        message = fallbackMessage,
                         retryable = response.status.value >= HTTP_SERVER_ERROR_MINIMUM,
                     )
                 }
@@ -153,47 +152,11 @@ class GatekeeperRepository
             return GatekeeperResult.Unavailable
         }
 
-        private fun resolveWarningMessage(
-            responseBody: String,
-            fallbackMessage: String,
-        ): String {
-            val body = responseBody.trim()
-            if (body.isEmpty()) return fallbackMessage
-
-            val parsedJson =
-                runCatching {
-                    val json = JSONObject(body)
-                    json.firstStringValue(TOP_LEVEL_MESSAGE_KEYS)
-                        ?: json.optJSONObject(ERROR_KEY)?.firstStringValue(NESTED_ERROR_MESSAGE_KEYS)
-                }.getOrNull()
-            if (!parsedJson.isNullOrEmpty()) return parsedJson
-            if (body.startsWith('{') || body.startsWith('[')) return fallbackMessage
-
-            return body.takeIf {
-                it.length <= MAX_PLAIN_TEXT_MESSAGE_LENGTH &&
-                    !it.contains('<') &&
-                    !it.contains('>')
-            } ?: fallbackMessage
-        }
-
-        private fun JSONObject.firstStringValue(keys: List<String>): String? =
-            keys
-                .asSequence()
-                .mapNotNull { key -> opt(key) as? String }
-                .map { value -> value.trim() }
-                .firstOrNull { value ->
-                    value.isNotEmpty() && value.length <= MAX_PLAIN_TEXT_MESSAGE_LENGTH
-                }
-
         private companion object {
             const val HEADER_PACKAGE_NAME = "x-client-package-name"
             const val HEADER_VERSION_CODE = "x-client-version-code"
             const val HTTP_SERVER_ERROR_MINIMUM = 500
             const val CONNECT_TIMEOUT_MILLIS = 10_000L
             const val REQUEST_TIMEOUT_MILLIS = 15_000L
-            const val MAX_PLAIN_TEXT_MESSAGE_LENGTH = 500
-            const val ERROR_KEY = "error"
-            val TOP_LEVEL_MESSAGE_KEYS = listOf("message", "detail", ERROR_KEY)
-            val NESTED_ERROR_MESSAGE_KEYS = listOf("message", "detail")
         }
     }

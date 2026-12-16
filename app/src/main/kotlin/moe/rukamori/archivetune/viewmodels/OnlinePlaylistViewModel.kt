@@ -27,6 +27,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.HideVideoKey
 import moe.rukamori.archivetune.db.MusicDatabase
 import moe.rukamori.archivetune.extensions.filterBlockedArtists
@@ -147,7 +148,7 @@ class OnlinePlaylistViewModel
                         continuation = playlistPage.songsContinuation ?: playlistPage.continuation
                         prefetchViewCounts(visibleSongs.map { song -> song.id })
                     }.onFailure { throwable ->
-                        _error.value = throwable.message ?: "Failed to load playlist"
+                        _error.value = context.getString(R.string.generic_error)
                         reportException(throwable)
                     }
 

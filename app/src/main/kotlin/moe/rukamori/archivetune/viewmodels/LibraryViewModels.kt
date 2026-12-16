@@ -715,13 +715,7 @@ class LibraryMixViewModel
                 }
 
                 TopMixGenerationFailure.AI_REQUEST_FAILED -> {
-                    buildString {
-                        append(context.getString(R.string.library_top_mixes_failed))
-                        cause?.localizedMessage?.takeIf(String::isNotBlank)?.let { message ->
-                            append(": ")
-                            append(message)
-                        }
-                    }
+                    context.getString(R.string.library_top_mixes_failed)
                 }
             }
 

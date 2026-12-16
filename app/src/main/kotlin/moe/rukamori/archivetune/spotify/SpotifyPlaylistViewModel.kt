@@ -7,12 +7,14 @@
 
 package moe.rukamori.archivetune.spotify
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.common.collect.ImmutableList
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.spotify.models.SpotifyPlaylist
 import moe.rukamori.archivetune.spotify.models.SpotifyTrack
 import moe.rukamori.archivetune.utils.reportException
@@ -32,6 +35,7 @@ import javax.inject.Inject
 class SpotifyPlaylistViewModel
     @Inject
     constructor(
+        @ApplicationContext private val context: Context,
         savedStateHandle: SavedStateHandle,
         private val repository: SpotifyLibraryRepository,
         private val resolveSpotifyPlaylistDownloads: ResolveSpotifyPlaylistDownloadsUseCase,
@@ -53,7 +57,7 @@ class SpotifyPlaylistViewModel
 
         fun reload() {
             if (playlistId.isBlank()) {
-                _uiState.value = SpotifyPlaylistUiState(errorMessage = "Missing Spotify playlist")
+                _uiState.value = SpotifyPlaylistUiState(errorMessage = context.getString(R.string.generic_error))
                 return
             }
             reloadJob?.cancel()
@@ -84,7 +88,7 @@ class SpotifyPlaylistViewModel
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message,
+                            errorMessage = context.getString(R.string.generic_error),
                         )
                     }
                 }

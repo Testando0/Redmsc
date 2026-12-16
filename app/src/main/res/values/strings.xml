@@ -27,18 +27,18 @@
     <string name="account_switch">Switch account</string>
     <string name="account_sign_out">Sign out</string>
     <string name="account_navigate_back">Go back</string>
-    <string name="account_login_description">Log in to YouTube Music to access your library and sync your listening history.</string>
+    <string name="account_login_description">Log in to your account to access your library and sync your listening history.</string>
     <string name="account_section_sync">Sync &amp; browsing</string>
     <string name="account_section_connected">Connected services</string>
     <string name="account_section_security">Privacy &amp; security</string>
     <string name="account_sign_out_summary">Remove this session from the device</string>
-    <string name="account_sign_out_dialog_title">Sign out of YouTube Music?</string>
+    <string name="account_sign_out_dialog_title">Sign out of your account?</string>
     <string name="account_sign_out_dialog_text">You will need to log in again to sync your library. Accounts you saved stay available in the account switcher.</string>
     <string name="quick_picks">Quick picks</string>
     <string name="speed_dial">Speed dial</string>
     <string name="forgotten_favorites">Forgotten favorites</string>
     <string name="keep_listening">Keep listening</string>
-    <string name="your_youtube_playlists">Your YouTube playlists</string>
+    <string name="your_youtube_playlists">Your playlists</string>
     <string name="similar_to">Similar to</string>
     <string name="new_release_albums">New release albums</string>
     <string name="integration">Integration</string>
@@ -48,7 +48,7 @@
     <string name="last_week">Last week</string>
     <string name="most_played_songs">Most played songs</string>
     <string name="search">Search</string>
-    <string name="search_yt_music">Search YouTube Music</string>
+    <string name="search_yt_music">Search the catalog</string>
     <string name="search_library">Search library</string>
     <string name="filter_library">Library</string>
     <string name="filter_liked">Liked</string>
@@ -77,7 +77,7 @@
     <string name="library_top_mixes_refresh">Refresh mixes</string>
     <string name="library_top_mixes_configure_ai">Configure AI</string>
     <string name="library_top_mixes_ai_not_configured_title">Configure AI to build mixes</string>
-    <string name="library_top_mixes_ai_not_configured_desc">AI integration is required before ArchiveTune can build personal top mixes.</string>
+    <string name="library_top_mixes_ai_not_configured_desc">AI integration is required before RedMusic can build personal top mixes.</string>
     <string name="library_top_mixes_no_recent_history_title">No recent listening mix yet</string>
     <string name="library_top_mixes_no_recent_history">Listen to more songs, then refresh to build AI mixes from your recent history.</string>
     <string name="library_top_mixes_no_valid_mixes">AI did not return any playable mixes from your recent history.</string>
@@ -113,7 +113,7 @@
     <string name="list_view">List View</string>
     <string name="grid_view">Grid View</string>
     <string name="personal_label">Personal</string>
-    <string name="youtube_synced">YouTube synced</string>
+    <string name="youtube_synced">Synced</string>
     <string name="options_label">Options</string>
     <string name="most_tracks">Most tracks</string>
     <string name="least_tracks">Least tracks</string>
@@ -147,7 +147,7 @@
     <string name="library_empty_artists_title">No artists yet</string>
     <string name="library_empty_artists_desc">Subscribe to artists you love to keep them one tap away.</string>
     <string name="library_empty_playlists_title">No playlists yet</string>
-    <string name="library_empty_playlists_desc">Create your first playlist, or pull down to sync your YouTube Music library.</string>
+    <string name="library_empty_playlists_desc">Create your first playlist, or pull down to sync your library.</string>
     <string name="library_empty_podcasts_title">No podcasts saved</string>
     <string name="library_empty_podcasts_desc">Save podcasts from search to keep up with new episodes here.</string>
     <string name="library_empty_spotify_title">No Spotify playlists</string>
@@ -186,7 +186,7 @@
     <string name="retry">Retry</string>
     <string name="cast">Cast</string>
     <string name="cast_devices">Cast devices</string>
-    <string name="cast_sheet_subtitle">Choose where ArchiveTune plays</string>
+    <string name="cast_sheet_subtitle">Choose where RedMusic plays</string>
     <string name="cast_available_devices">Available devices</string>
     <string name="cast_searching_devices">Searching for devices</string>
     <string name="cast_no_devices">No Cast devices found</string>
@@ -206,7 +206,7 @@
     <string name="play">Play</string>
     <string name="widget_pause">Pause</string>
     <string name="widget_previous">Previous</string>
-    <string name="widget_tap_to_open">Tap to open ArchiveTune</string>
+    <string name="widget_tap_to_open">Tap to open RedMusic</string>
     <string name="widget_insights_title">Listening Insights</string>
     <string name="widget_recommendations">Recommendations</string>
     <string name="widget_listening_time_empty">No listening time yet</string>
@@ -398,10 +398,10 @@
         <item quantity="one">1 minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
-    <string name="error_no_stream" translatable="false">No stream available</string>
+    <string name="error_no_stream">No stream available</string>
     <string name="error_no_internet">No network connection</string>
-    <string name="error_timeout" translatable="false">Timeout</string>
-    <string name="error_malformed_stream" translatable="false">Source error</string>
+    <string name="error_timeout">Timeout</string>
+    <string name="error_malformed_stream">Source error</string>
     <string name="error_unknown">Unknown error</string>
     <string name="action_like">Like</string>
     <string name="action_remove_like">Remove like</string>
@@ -424,7 +424,7 @@
     <string name="app_icon_available">Available icons</string>
     <string name="app_icon_builtin">Built in</string>
     <string name="app_icon_community">Community icon</string>
-    <string name="app_icon_builtin_description">Original ArchiveTune icon</string>
+    <string name="app_icon_builtin_description">Original RedMusic icon</string>
     <string name="app_icon_identifier">ID %1$s</string>
     <string name="app_icon_community_notice">Community icons are created by users and may change over time.</string>
     <plurals name="app_icon_count">
@@ -489,7 +489,7 @@
     <string name="palette_coral">Coral</string>
     <string name="palette_bubblegum">Bubblegum</string>
     <string name="palette_crimson_red">Crimson</string>
-    <string name="palette_youtube_red">YouTube</string>
+    <string name="palette_youtube_red">Crimson</string>
     <string name="palette_wine_red">Wine</string>
     <string name="palette_ruby_red">Ruby</string>
     <string name="palette_scarlet">Scarlet</string>
@@ -551,13 +551,13 @@
     <string name="custom_background_adjustments_description">Adjust image in both previews.</string>
     <string name="custom_background_blur_value">%1$d dp</string>
     <string name="custom_background_scale_value">%1$d%%</string>
-    <string name="custom_background_permission_error">ArchiveTune could not keep access to this image.</string>
+    <string name="custom_background_permission_error">RedMusic could not keep access to this image.</string>
     <string name="custom_background_permission_cleanup_error">The previous image access could not be released.</string>
     <string name="add_image">Add image</string>
     <string name="blur">Blur</string>
     <string name="contrast">Contrast</string>
     <string name="brightness">Brightness</string>
-    <string name="archivetune_canvas">ArchiveTune Canvas</string>
+    <string name="archivetune_canvas">RedMusic Canvas</string>
     <string name="archivetune_canvas_desc">Animate album artwork while playing</string>
     <string name="player_background_style_v8_v9_desc">Unavailable with V8, V9, and V10 player styles</string>
     <string name="show_button1_description">Toggle visibility of button 1 in Discord Rich Presence</string>
@@ -601,15 +601,15 @@
     <string name="action_login">Log in</string>
     <string name="login">Login</string>
     <string name="not_logged_in">Not logged in</string>
-    <string name="playback_confirmation_required" translatable="false">Playback confirmation required</string>
-    <string name="playback_requires_youtube_music_confirmation" translatable="false">Confirm playback in YouTube Music, then return to ArchiveTune.</string>
-    <string name="playback_login_refresh_required" translatable="false">Refresh YouTube Music login</string>
-    <string name="playback_requires_youtube_music_login_refresh" translatable="false">Refresh your YouTube Music login, then return to ArchiveTune.</string>
-    <string name="playback_error_unknown" translatable="false">Unknown error</string>
+    <string name="playback_confirmation_required">Playback confirmation required</string>
+    <string name="playback_requires_youtube_music_confirmation">Confirm playback to continue, then return to RedMusic.</string>
+    <string name="playback_login_refresh_required">Refresh your login</string>
+    <string name="playback_requires_youtube_music_login_refresh">Refresh your login, then return to RedMusic.</string>
+    <string name="playback_error_unknown">Unknown error</string>
     <string name="playback_error_no_internet">No network connection</string>
     <string name="home_offline_downloads">Offline songs</string>
     <string name="playback_error_details" translatable="false">Details</string>
-    <string name="playback_error_reporting_hint">Before reporting this issue in the support server or group, update to the latest release and try again.</string>
+    <string name="playback_error_reporting_hint">Update to the latest release and try again.</string>
     <string name="playback_error_app_version" translatable="false">App version: %1$s (%2$d)</string>
     <string name="playback_error_code" translatable="false">Code</string>
     <string name="playback_error_http" translatable="false">HTTP</string>
@@ -619,11 +619,11 @@
     <string name="playback_error_http_title">Server error</string>
     <string name="playback_error_hint_no_internet">Check your Wi-Fi or mobile data connection, then try again.</string>
     <string name="playback_error_hint_timeout">The server took too long to respond. Trying again usually helps.</string>
-    <string name="playback_error_hint_no_stream">ArchiveTune couldn\'t get a playable stream for this track. Try again, or play something else.</string>
+    <string name="playback_error_hint_no_stream">RedMusic couldn\'t get a playable stream for this track. Try again, or play something else.</string>
     <string name="playback_error_hint_malformed_stream">The stream source returned data that couldn\'t be read. Try again in a moment.</string>
     <string name="playback_error_hint_decoder">This device couldn\'t decode the audio of this track.</string>
     <string name="playback_error_hint_http">The server responded with HTTP %1$d. Try again in a moment.</string>
-    <string name="playback_error_hint_unknown">Something went wrong while playing this track. The technical details can help when reporting it.</string>
+    <string name="playback_error_hint_unknown">Something went wrong while playing this track. Try again, or play something else.</string>
     <string name="playback_error_overline">Playback stopped</string>
     <string name="playback_error_path_title">Where it stopped</string>
     <string name="playback_error_path_connection">Connection</string>
@@ -631,22 +631,22 @@
     <string name="playback_error_path_failed">Stopped at: %1$s</string>
     <string name="playback_error_path_unknown">The failing step couldn\'t be pinpointed.</string>
     <string name="playback_error_path_skipped">%1$s wasn\'t needed for this track.</string>
-    <string name="playback_error_source_youtube_music">YouTube Music</string>
+    <string name="playback_error_source_youtube_music">Music service</string>
     <string name="playback_error_source_local">Local file</string>
     <string name="playback_error_source_direct">Direct link</string>
     <string name="playback_error_source_module">Module</string>
     <string name="playback_error_source_module_version">Module · %1$s</string>
-    <string name="playback_error_verdict_module">This problem came from the module, not YouTube Music.</string>
+    <string name="playback_error_verdict_module">This problem came from the module, not the music service.</string>
     <string name="playback_error_verdict_module_device">The module delivered the stream, but this device couldn\'t play it.</string>
     <string name="playback_error_verdict_module_message">%1$s reported: %2$s</string>
-    <string name="playback_error_verdict_module_preparation">The module couldn\'t prepare its audio stream. YouTube Music wasn\'t used.</string>
-    <string name="playback_error_verdict_module_pipeline">The module system failed before any stream was ready. YouTube Music wasn\'t used.</string>
-    <string name="playback_error_verdict_youtube_music">This problem came from YouTube Music, not a module.</string>
-    <string name="playback_error_verdict_youtube_music_fallback">No module provided this track, so it played from YouTube Music. The problem came from YouTube Music.</string>
-    <string name="playback_error_verdict_youtube_music_device">YouTube Music delivered the stream, but this device couldn\'t play it.</string>
+    <string name="playback_error_verdict_module_preparation">The module couldn\'t prepare its audio stream. The music service wasn\'t used.</string>
+    <string name="playback_error_verdict_module_pipeline">The module system failed before any stream was ready. The music service wasn\'t used.</string>
+    <string name="playback_error_verdict_youtube_music">This problem came from the music service, not a module.</string>
+    <string name="playback_error_verdict_youtube_music_fallback">No module provided this track, so it played from the music service. The problem came from the music service.</string>
+    <string name="playback_error_verdict_youtube_music_device">The music service delivered the stream, but this device couldn\'t play it.</string>
     <string name="playback_error_verdict_connection">The connection to %1$s failed or timed out before audio arrived.</string>
-    <string name="playback_error_verdict_local">This track plays from a file on this device. No module or YouTube Music stream was involved.</string>
-    <string name="playback_error_verdict_direct">This track streams from a direct link, not from YouTube Music or a module.</string>
+    <string name="playback_error_verdict_local">This track plays from a file on this device. No module or music service stream was involved.</string>
+    <string name="playback_error_verdict_direct">This track streams from a direct link, not from the music service or a module.</string>
     <string name="playback_error_modules_tried">Modules tried first</string>
     <string name="playback_error_module_cached_result">Earlier result reused</string>
     <string name="playback_error_bitrate">%1$d kbps</string>
@@ -663,7 +663,7 @@
     <string name="enable_proxy">Enable proxy</string>
     <string name="internet">Internet</string>
     <string name="internet_warning_title">Security &amp; Usage Warning</string>
-    <string name="internet_warning_doh">DNS over HTTPS only works if your country blocks YouTube. If YouTube actively blocks your region, consider using a Proxy or VPN.</string>
+    <string name="internet_warning_doh">DNS over HTTPS only works if your country blocks the music service. If the service actively blocks your region, consider using a Proxy or VPN.</string>
     <string name="internet_warning_proxy">Please only use Proxies that you are sure are safe. Free Proxies are convenient but not always safe, so be careful. You have been warned, and we are not responsible for your security.</string>
     <string name="dns_over_https">DNS over HTTPS</string>
     <string name="dns_over_https_desc">Use DNS over HTTPS (DoH) to resolve hostnames</string>
@@ -702,7 +702,7 @@
     <string name="audio_quality_high">High</string>
     <string name="audio_quality_low">Low</string>
     <string name="low_data_mode_title">Low Data Mode</string>
-    <string name="low_data_mode_description">Uses lower-quality YouTube streams and disables playback cache and canvas on metered networks. Module audio quality stays unchanged.</string>
+    <string name="low_data_mode_description">Uses lower-quality streams and disables playback cache and canvas on metered networks. Module audio quality stays unchanged.</string>
     <string name="preload_next_song_title">Preload Mode</string>
     <string name="preload_next_song_warning">Uses additional data, battery, and processing in the background.</string>
     <string name="sponsor_block_group">Sponsor Block</string>
@@ -786,7 +786,7 @@
     <string name="eq_screen_subtitle">Shape playback for your ears and equipment</string>
     <string name="eq_sound_shaping_on">Sound shaping is on</string>
     <string name="eq_sound_shaping_off">Sound shaping is off</string>
-    <string name="eq_enable_description">Applies these controls to ArchiveTune playback</string>
+    <string name="eq_enable_description">Applies these controls to RedMusic playback</string>
     <string name="eq_basic">Basic</string>
     <string name="eq_advanced">Advanced</string>
     <string name="eq_basic_description">Quick presets and broad tone shaping</string>
@@ -909,12 +909,12 @@
     <string name="restore_failed">Failed to restore backup</string>
     <string name="discord_integration">Discord Integration</string>
     <string name="account_integrations_summary">Discord, Last.fm, Libre.fm, ListenBrainz</string>
-    <string name="discord_login_description">Connect your Discord account with OAuth so ArchiveTune can publish Rich Presence.</string>
+    <string name="discord_login_description">Connect your Discord account with OAuth so RedMusic can publish Rich Presence.</string>
     <string name="discord_open_authorization">Open Discord authorization</string>
     <string name="discord_waiting_for_authorization">Waiting for Discord authorization...</string>
     <string name="discord_authorization_success">Discord account connected</string>
     <string name="discord_authorization_failed">Discord authorization failed</string>
-    <string name="discord_account_ready">ArchiveTune is ready to publish Rich Presence for your listening session.</string>
+    <string name="discord_account_ready">RedMusic is ready to publish Rich Presence for your listening session.</string>
     <string name="discord_reauthorize_required_title">Discord session expired</string>
     <string name="discord_reauthorize_required_description">Rich Presence cannot be shown until you authorize Discord again.</string>
     <string name="discord_reauthorize_action">Reauthorize</string>
@@ -1003,7 +1003,7 @@
     <string name="target_language">Target Language</string>
     <string name="close_dialog">Close</string>
     <string name="support_development_title">Support development</string>
-    <string name="support_development_message">Hey there! I\'m rukamori, the developer of ArchiveTune. If ArchiveTune has earned a place in your daily listening, you can help keep it moving forward by donating or starring the project on GitHub. Thanks for supporting the work behind the app.</string>
+    <string name="support_development_message">Hey there! If RedMusic has earned a place in your daily listening, you can help keep it moving forward by starring the project on GitHub. Thanks for supporting the work behind the app.</string>
     <string name="support_development_donate">Donate to support development</string>
     <string name="support_development_star">Star on GitHub</string>
     <string name="later">Later</string>
@@ -1012,11 +1012,11 @@
     <string name="app_update_title">App update</string>
     <string name="app_update_not_checked">Check for updates to see the latest release.</string>
     <string name="app_update_checking">Checking for updates</string>
-    <string name="app_update_checking_description">Looking for the latest ArchiveTune release.</string>
+    <string name="app_update_checking_description">Looking for the latest RedMusic release.</string>
     <string name="app_update_available">A fresh release is ready</string>
     <string name="app_update_required">Update required</string>
-    <string name="app_update_required_description">This version is at least two stable releases behind. Update ArchiveTune to continue.</string>
-    <string name="app_update_required_notice">Update ArchiveTune to continue.</string>
+    <string name="app_update_required_description">This version is at least two stable releases behind. Update RedMusic to continue.</string>
+    <string name="app_update_required_notice">Update RedMusic to continue.</string>
     <string name="app_update_available_description">See what’s changed, then update when you’re ready.</string>
     <string name="app_update_current">All caught up</string>
     <string name="app_update_empty">No release published yet</string>
@@ -1053,7 +1053,7 @@
     <string name="app_update_install_failed">Android couldn’t open the installer. You can try installing the downloaded APK again.</string>
     <string name="app_update_install_failed_title">Couldn’t open the installer</string>
     <string name="app_update_permission_title">Allow app installation</string>
-    <string name="app_update_permission_required">Allow ArchiveTune to install apps in Android settings, then try installing again.</string>
+    <string name="app_update_permission_required">Allow RedMusic to install apps in Android settings, then try installing again.</string>
     <string name="app_update_open_release_failed">The release page couldn’t open. Check that a browser is available and try again.</string>
     <string name="app_update_open_release_failed_title">Couldn’t open the release</string>
     <string name="update_text">Update</string>
@@ -1155,8 +1155,8 @@
     <string name="update_channel_release">Release</string>
     <string name="update_channel_release_desc">Tested updates from official GitHub Releases.</string>
     <string name="early_access_programs">Early access programs</string>
-    <string name="early_access_programs_desc">Try upcoming features before release and help shape ArchiveTune with your feedback. Join the Discord community to take part.</string>
-    <string name="early_access_open_failed">Could not open the Discord invitation. Check that a browser or Discord is installed.</string>
+    <string name="early_access_programs_desc">Try upcoming features before release and help shape RedMusic with your feedback.</string>
+    <string name="early_access_open_failed">Could not open the link. Check that a browser is installed.</string>
     <string name="recent_commits">Recent Commits</string>
     <string name="updates_loading_commits">Loading recent commits</string>
     <string name="updates_recent_commits_count">%1$d recent commits</string>
@@ -1184,7 +1184,7 @@
     <string name="update_notification_channel_name">App Updates</string>
     <string name="update_notification_channel_desc">Notifications for new app updates</string>
     <string name="update_notification_title">Update Available</string>
-    <string name="update_notification_text">ArchiveTune %s is now available</string>
+    <string name="update_notification_text">RedMusic %s is now available</string>
     <string name="download">Download</string>
     <string name="downloads">Downloads</string>
     <string name="download_in_progress">In progress</string>
@@ -1248,21 +1248,21 @@
         <item quantity="one">%d selected download will stop and its partial file will be deleted.</item>
         <item quantity="other">%d selected downloads will stop and their partial files will be deleted.</item>
     </plurals>
-    <string name="permissions_title">Allow ArchiveTune to work best</string>
+    <string name="permissions_title">Allow RedMusic to work best</string>
     <string name="permissions_subtitle">We use a few permissions to play and manage your music reliably. You can change these anytime in system settings.</string>
     <string name="permission_storage_title">Storage access</string>
     <string name="permission_storage_desc">Required to read your downloaded and local audio files for playback.</string>
     <string name="permission_status_allowed">Allowed</string>
     <string name="next">Next</string>
     <string name="allow">Allow</string>
-    <string name="onboarding_welcome_title">Welcome to ArchiveTune</string>
+    <string name="onboarding_welcome_title">Welcome to RedMusic</string>
     <string name="onboarding_welcome_subtitle">Stream music and listen to your local collection.</string>
     <string name="onboarding_permissions_title">Choose your access</string>
     <string name="onboarding_permissions_subtitle">Every permission is optional. Choose what to allow now, or continue and decide later.</string>
-    <string name="onboarding_login_title">Connect YouTube Music</string>
+    <string name="onboarding_login_title">Connect your account</string>
     <string name="onboarding_login_subtitle">Log in to sync your library and history across devices and get more reliable playback.</string>
     <string name="onboarding_login_optional">Optional. You can log in later from Settings.</string>
-    <string name="onboarding_login_benefits_title">Your account helps ArchiveTune</string>
+    <string name="onboarding_login_benefits_title">Your account helps RedMusic</string>
     <string name="onboarding_login_library_title">Sync your library</string>
     <string name="onboarding_login_library_desc">Keep your saved music and playlists available wherever you listen.</string>
     <string name="onboarding_login_history_title">Keep your history</string>
@@ -1271,7 +1271,7 @@
     <string name="onboarding_login_playback_desc">Use your account context for a more dependable playback experience.</string>
     <string name="onboarding_login_skip">Skip for now</string>
     <string name="onboarding_community_title">Make yourself at home</string>
-    <string name="onboarding_community_subtitle">Follow development, meet other listeners, or help shape ArchiveTune.</string>
+    <string name="onboarding_community_subtitle">Follow development, meet other listeners, or help shape RedMusic.</string>
     <string name="onboarding_finish">Start listening</string>
     <string name="onboarding_gms_variant">GMS edition</string>
     <string name="onboarding_foss_variant">FOSS edition</string>
@@ -1283,17 +1283,17 @@
     <string name="onboarding_permission_notifications_title">Notifications</string>
     <string name="onboarding_permission_notifications_desc">Receive music activity and app alerts in the notification shade.</string>
     <string name="onboarding_permission_device_audio_capture_title">On-device audio recognition</string>
-    <string name="onboarding_permission_device_audio_capture_desc">Recognize music playing in other apps without using the microphone. Android asks for screen and audio capture approval each time, ArchiveTune processes audio only.</string>
+    <string name="onboarding_permission_device_audio_capture_desc">Recognize music playing in other apps without using the microphone. Android asks for screen and audio capture approval each time, RedMusic processes audio only.</string>
     <string name="onboarding_permission_bluetooth_connect_title">Bluetooth audio connection</string>
     <string name="onboarding_permission_bluetooth_connect_desc">Connect to nearby Bluetooth audio devices for playback.</string>
     <string name="onboarding_permission_network_title">Network access</string>
     <string name="onboarding_permission_network_desc">Stream music, load artwork, and check online app content.</string>
     <string name="onboarding_permission_playback_service_title">Background playback</string>
-    <string name="onboarding_permission_playback_service_desc">Keep music playing reliably when ArchiveTune is in the background.</string>
+    <string name="onboarding_permission_playback_service_desc">Keep music playing reliably when RedMusic is in the background.</string>
     <string name="onboarding_permission_audio_settings_title">Audio settings and vibration</string>
     <string name="onboarding_permission_audio_settings_desc">Adjust playback audio behavior and provide light touch feedback.</string>
     <string name="onboarding_permission_app_installation_title">App installation</string>
-    <string name="onboarding_permission_app_installation_desc">Install downloaded APK updates from ArchiveTune.</string>
+    <string name="onboarding_permission_app_installation_desc">Install downloaded APK updates from RedMusic.</string>
     <string name="onboarding_permission_bluetooth_scan_title">Bluetooth scan</string>
     <string name="onboarding_permission_bluetooth_scan_desc">Discover Cast and nearby playback devices.</string>
     <string name="onboarding_community_github_desc">Star the repository and follow releases.</string>
@@ -1311,14 +1311,14 @@
     <string name="onboarding_permission_group_extras">Extras</string>
     <string name="onboarding_permission_group_extras_desc">Enable music recognition, Bluetooth and Cast devices, and in-app updates.</string>
     <string name="onboarding_permission_group_included">Included</string>
-    <string name="onboarding_permission_group_included_desc">Granted when ArchiveTune is installed, or requested by Android only when needed.</string>
+    <string name="onboarding_permission_group_included_desc">Granted when RedMusic is installed, or requested by Android only when needed.</string>
     <string name="onboarding_permission_group_summary">%1$d of %2$d allowed</string>
     <string name="onboarding_open_settings">Open settings</string>
     <string name="onboarding_permission_optional">Not allowed · optional</string>
     <string name="onboarding_permission_blocked">Not allowed · change in Android settings</string>
     <string name="onboarding_permission_approval_at_use">Android asks when recognition starts</string>
     <string name="onboarding_permission_action_description">%1$s: %2$s</string>
-    <string name="onboarding_community_discord_desc">Discuss ArchiveTune, share feedback, and try early-access builds.</string>
+    <string name="onboarding_community_discord_desc">Discuss RedMusic, share feedback, and try early-access builds.</string>
     <string name="onboarding_support_development">Support development</string>
     <string name="onboarding_support_optional">Donations help support development. Joining the community and donating are optional.</string>
     <string name="onboarding_saving">Finishing setup…</string>
@@ -1331,7 +1331,7 @@
     <string name="playlist_suggestion_source_title">Playlist title</string>
     <string name="playlist_suggestion_source_content">Playlist content</string>
     <string name="playlist_suggestion_source_both">Playlist title and content</string>
-    <string name="music_together">ArchiveTune Music Together</string>
+    <string name="music_together">RedMusic Music Together</string>
     <string name="together_display_name">Display name</string>
     <string name="together_display_name_placeholder">Your name</string>
     <string name="together_port">Session port</string>
@@ -1400,10 +1400,10 @@
     <string name="together_activity_error">Error: %1$s</string>
     <string name="got_it">Got it</string>
     <string name="together_dont_show_again">Don\'t show this again</string>
-    <string name="together_welcome_title">Welcome to ArchiveTune Music Together</string>
+    <string name="together_welcome_title">Welcome to RedMusic Music Together</string>
     <string name="together_welcome_body">Music Together lets multiple devices share a live session with a synced queue and playback.</string>
     <string name="together_welcome_host_title">Host a session</string>
-    <string name="together_welcome_host_body">Tap Start session, then share the session link. Keep ArchiveTune open in the background while hosting.</string>
+    <string name="together_welcome_host_body">Tap Start session, then share the session link. Keep RedMusic open in the background while hosting.</string>
     <string name="together_welcome_join_title">Join from another device</string>
     <string name="together_welcome_join_body">Open the shared link, or enter code and tap Join. Your queue and playback will follow the host.</string>
     <string name="together_welcome_permissions_title">Permissions and safety</string>
@@ -1427,7 +1427,7 @@
     <string name="unsaved_account_dialog_cancel">Cancel login</string>
     <string name="unsaved_account_dialog_no_thanks">No thanks</string>
     <string name="unsaved_account_dialog_save_yes">Yes, save current account</string>
-    <string name="youtube_channels">YouTube channels</string>
+    <string name="youtube_channels">Channels</string>
     <string name="hidden_playlists">Hidden playlists</string>
     <string name="hidden_playlists_description">Playlists hidden from library appear here</string>
     <string name="no_hidden_playlists">No hidden playlists</string>
@@ -1437,7 +1437,7 @@
     <string name="scheduled_backup_enabled_description">Backups run automatically using the schedule below.</string>
     <string name="scheduled_backup_disabled_description">Automatic backups are paused.</string>
     <string name="scheduled_backup_frequency">Backup schedule</string>
-    <string name="scheduled_backup_frequency_description">Choose how often ArchiveTune creates a backup.</string>
+    <string name="scheduled_backup_frequency_description">Choose how often RedMusic creates a backup.</string>
     <string name="scheduled_backup_daily">Daily</string>
     <string name="scheduled_backup_weekly">Weekly</string>
     <string name="scheduled_backup_monthly">Monthly</string>
@@ -1451,13 +1451,13 @@
     <string name="scheduled_backup_directory_saved">Backup directory saved</string>
     <string name="scheduled_backup_load_failed">Scheduled backup settings could not be loaded</string>
     <string name="scheduled_backup_update_failed">Scheduled backup settings could not be saved</string>
-    <string name="gatekeeper_connection_blocked">Connection blocked by ArchiveTune Remote. This app could not be verified as an official ArchiveTune build. Install an official build from https://github.com/rukamori/ArchiveTune or https://t.me/ArchiveTuneGC.</string>
+    <string name="gatekeeper_connection_blocked">Connection blocked. This app could not be verified as an official RedMusic build. Install an official build from https://github.com/Testando0/Redmsc</string>
     <string name="local_songs_metadata_unavailable">Imported %1$d songs. Online metadata is unavailable; file tags were kept.</string>
     <string name="modules_session_verify">Verify connection</string>
     <string name="modules_session_connected">Module connection verified</string>
     <string name="modules_session_failed">Module verification failed or expired. Open module settings to try again.</string>
     <string name="crash_report_title">Crash report</string>
-    <string name="crash_report_headline">ArchiveTune stopped unexpectedly</string>
+    <string name="crash_report_headline">RedMusic stopped unexpectedly</string>
     <string name="crash_report_supporting">The details below describe what went wrong. Share them with the developers to help fix the problem, or restart the app.</string>
     <string name="crash_report_diagnosis">What happened</string>
     <string name="crash_report_device">Device</string>
@@ -1475,7 +1475,7 @@
     <string name="crash_report_copy_report">Copy crash report</string>
     <string name="crash_report_restart">Restart</string>
     <string name="crash_report_close">Close</string>
-    <string name="crash_report_restart_failed">Couldn\'t restart ArchiveTune</string>
+    <string name="crash_report_restart_failed">Couldn\'t restart RedMusic</string>
     <string name="crash_report_device_os">OS version</string>
     <string name="crash_report_device_name">Phone name</string>
     <string name="crash_report_device_model">Model</string>
@@ -1519,4 +1519,6 @@
         <item quantity="other">%d songs couldn\'t be imported</item>
     </plurals>
     <string name="import_result_failed_items">Couldn\'t import</string>
+    <string name="generic_error">Something went wrong. Try again.</string>
+    <string name="playback_error_hint_server">The server couldn\'t complete the request. Try again in a moment.</string>
 </resources>

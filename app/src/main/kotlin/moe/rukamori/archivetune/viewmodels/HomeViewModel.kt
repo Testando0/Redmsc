@@ -941,7 +941,7 @@ class HomeViewModel
                         Timber.w(error, "Failed to fetch account channels")
                         reportException(error)
                         if (isCurrentAccountRefresh(refreshGeneration)) {
-                            _accountChannelsState.value = AccountChannelsState.Error(error.message.orEmpty())
+                            _accountChannelsState.value = AccountChannelsState.Error(context.getString(R.string.generic_error))
                         }
                     }
             } catch (e: CancellationException) {
@@ -953,7 +953,7 @@ class HomeViewModel
                 Timber.e(e, "Exception fetching account info")
                 reportException(e)
                 if (isCurrentAccountRefresh(refreshGeneration)) {
-                    _accountChannelsState.value = AccountChannelsState.Error(e.message.orEmpty())
+                    _accountChannelsState.value = AccountChannelsState.Error(context.getString(R.string.generic_error))
                 }
             }
         }
@@ -1199,7 +1199,7 @@ class HomeViewModel
                 } catch (e: Exception) {
                     Timber.e(e, "Error switching account channel")
                     reportException(e)
-                    _accountChannelsState.value = AccountChannelsState.Error(e.message.orEmpty())
+                    _accountChannelsState.value = AccountChannelsState.Error(context.getString(R.string.generic_error))
                 }
             }
         }

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.constants.NewsLastReadTimestampKey
 import moe.rukamori.archivetune.models.NewsItem
 import moe.rukamori.archivetune.repository.NewsRepository
@@ -119,7 +120,7 @@ class NewsViewModel
                     _rawItems.value = items
                     _loadState.value = if (items.isEmpty()) NewsUiState.Empty else NewsUiState.Success(items)
                 }.onFailure { error ->
-                    _loadState.value = NewsUiState.Error(error.message ?: "Unknown error")
+                    _loadState.value = NewsUiState.Error(context.getString(R.string.generic_error))
                 }
             }
         }

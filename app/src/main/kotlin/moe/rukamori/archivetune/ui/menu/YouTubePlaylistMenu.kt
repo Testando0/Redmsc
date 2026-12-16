@@ -681,7 +681,7 @@ fun YouTubePlaylistMenu(
                             throw cancellation
                         } catch (e: Exception) {
                             Timber.e(e, "Failed to toggle YouTube sync for ${playlist.id}")
-                            showSyncMessage(context.getString(R.string.import_failed) + ": ${e.message ?: "Unknown error"}")
+                            showSyncMessage(context.getString(R.string.import_failed))
                         }
                     }
                 },

@@ -478,7 +478,7 @@ class BackupRestoreViewModel
                         throw cancellation
                     } catch (exception: Exception) {
                         reportException(exception)
-                        val msg = exception.message ?: context.getString(R.string.backup_create_failed)
+                        val msg = context.getString(R.string.backup_create_failed)
                         _backupEvent.tryEmit(msg)
                     } finally {
                         _backupRestoreProgress.value = null
@@ -739,7 +739,7 @@ class BackupRestoreViewModel
                     } catch (e: Exception) {
                         reportException(e)
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(context, e.message ?: context.getString(R.string.restore_failed), Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, context.getString(R.string.restore_failed), Toast.LENGTH_LONG).show()
                         }
                     } finally {
                         databaseRestoreDirectory?.let { directory ->

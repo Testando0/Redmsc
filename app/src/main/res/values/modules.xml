@@ -4,7 +4,7 @@
     <string name="modules_dismiss">Dismiss message</string>
     <string name="modules_subtitle">External audio providers and playback priority</string>
     <string name="modules_enabled">Use modules</string>
-    <string name="modules_enabled_description">Try enabled providers in order, then use YouTube when no matching stream is available. Enabled modules can also supply lyrics, track details, and canvas.</string>
+    <string name="modules_enabled_description">Try enabled providers in order, then use the music service when no matching stream is available. Enabled modules can also supply lyrics, track details, and canvas.</string>
     <string name="modules_installed">Installed</string>
     <string name="modules_catalogs">Catalogs</string>
     <string name="modules_order_hint">Tried from top to bottom. Drag a handle or use Move up and Move down.</string>
@@ -57,7 +57,7 @@
     <string name="modules_remove_catalog_title">Remove catalog?</string>
     <string name="modules_remove_catalog_description">The subscription will be removed. Its installed modules will remain.</string>
     <string name="modules_configuration">Configuration</string>
-    <string name="modules_quality_description">This provider controls its own audio quality. YouTube quality settings do not apply.</string>
+    <string name="modules_quality_description">This provider controls its own audio quality. Music service quality settings do not apply.</string>
     <string name="modules_quality_default">Audio quality uses the provider’s own default.</string>
     <string name="modules_field_invalid">Enter a valid value for this setting.</string>
     <string name="modules_field_required">This setting is required.</string>
@@ -131,8 +131,8 @@
     <string name="modules_execution_failed">The provider could not initialize or complete the operation.</string>
     <string name="modules_updates">Updates</string>
     <string name="modules_updates_file">This module was imported from a file. Import a replacement file to update it.</string>
-    <string name="modules_youtube_quality">YouTube audio quality</string>
-    <string name="modules_youtube_quality_description">Applies to YouTube playback and downloads only. Module quality is configured separately in Modules.</string>
+    <string name="modules_youtube_quality">Music service audio quality</string>
+    <string name="modules_youtube_quality_description">Applies to music service playback and downloads only. Module quality is configured separately in Modules.</string>
     <string name="modules_playback_status">Playback: %1$s</string>
     <string name="modules_initialization">Initialization check</string>
     <string name="modules_last_playback">Last playback attempt</string>
@@ -163,9 +163,9 @@
     <string name="modules_metadata_types">Provider categories</string>
     <string name="modules_metadata_homepage">Homepage</string>
     <string name="modules_metadata_repository">Source repository</string>
-    <string name="modules_metadata_min_app">Minimum ArchiveTune version</string>
+    <string name="modules_metadata_min_app">Minimum RedMusic version</string>
     <string name="modules_metadata_runtime">Required runtime features</string>
     <string name="modules_metadata_app_attestation">App verification</string>
-    <string name="modules_app_attestation_description">This module can prove to its service that requests come from this ArchiveTune build. The proof uses a hardware-backed key and shares the app package and signing certificate, your Android version, security patch level, and boot verification state with that service.</string>
+    <string name="modules_app_attestation_description">This module can prove to its service that requests come from this RedMusic build. The proof uses a hardware-backed key and shares the app package and signing certificate, your Android version, security patch level, and boot verification state with that service.</string>
     <string name="modules_link_failed">No application could open this link.</string>
 </resources>

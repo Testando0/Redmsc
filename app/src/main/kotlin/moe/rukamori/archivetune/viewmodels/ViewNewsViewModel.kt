@@ -7,14 +7,17 @@
 
 package moe.rukamori.archivetune.viewmodels
 
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.models.NewsItem
 import moe.rukamori.archivetune.repository.NewsRepository
 import javax.inject.Inject
@@ -35,6 +38,7 @@ sealed interface ViewNewsUiState {
 class ViewNewsViewModel
     @Inject
     constructor(
+        @ApplicationContext private val context: Context,
         private val repository: NewsRepository,
         savedStateHandle: SavedStateHandle,
     ) : ViewModel() {
@@ -56,7 +60,7 @@ class ViewNewsViewModel
                 }.onSuccess { content ->
                     _contentState.value = ViewNewsUiState.Success(content)
                 }.onFailure { error ->
-                    _contentState.value = ViewNewsUiState.Error(error.message ?: "Unknown error")
+                    _contentState.value = ViewNewsUiState.Error(context.getString(R.string.generic_error))
                 }
             }
         }

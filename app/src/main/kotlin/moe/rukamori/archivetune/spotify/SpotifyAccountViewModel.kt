@@ -7,10 +7,12 @@
 
 package moe.rukamori.archivetune.spotify
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import moe.rukamori.archivetune.R
 import moe.rukamori.archivetune.utils.reportException
 import javax.inject.Inject
 
@@ -25,6 +28,7 @@ import javax.inject.Inject
 class SpotifyAccountViewModel
     @Inject
     constructor(
+        @ApplicationContext private val context: Context,
         private val repository: SpotifyLibraryRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SpotifyAccountUiState(isLoading = true))
@@ -54,7 +58,7 @@ class SpotifyAccountViewModel
                             it.copy(
                                 isAuthenticated = false,
                                 isLoading = false,
-                                errorMessage = error.message,
+                                errorMessage = context.getString(R.string.generic_error),
                             )
                         }
                     }
@@ -85,7 +89,7 @@ class SpotifyAccountViewModel
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                errorMessage = error.message,
+                                errorMessage = context.getString(R.string.generic_error),
                             )
                         }
                     }
@@ -120,7 +124,7 @@ class SpotifyAccountViewModel
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                errorMessage = error.message,
+                                errorMessage = context.getString(R.string.generic_error),
                             )
                         }
                     }

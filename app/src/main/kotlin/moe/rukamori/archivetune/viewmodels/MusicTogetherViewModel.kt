@@ -309,7 +309,7 @@ class MusicTogetherViewModel
                                     lastJoinLink = "",
                                     welcomeShown = false,
                                 ),
-                            sessionState = TogetherSessionState.Error(message = throwable.message.orEmpty()),
+                            sessionState = TogetherSessionState.Error(message = context.getString(R.string.generic_error)),
                         ),
                     )
                 }
@@ -660,7 +660,7 @@ class MusicTogetherViewModel
                                 R.string.together_error_state
                             }
                         },
-                    errorMessage = (state as? TogetherSessionState.Error)?.message,
+                    errorMessage = if (state is TogetherSessionState.Error) context.getString(R.string.generic_error) else null,
                     iconResId = if (state is TogetherSessionState.Error) R.drawable.error else R.drawable.fire,
                     phase = phase,
                     onlineTransport = onlineTransport,
@@ -851,7 +851,7 @@ class MusicTogetherViewModel
                     addLog(
                         iconResId = R.drawable.error,
                         messageResId = R.string.together_activity_error,
-                        args = listOf(sessionState.message.ifBlank { "" }),
+                        args = listOf(context.getString(R.string.generic_error)),
                     )
                     lastStateWasError = true
                 } else if (sessionState !is TogetherSessionState.Error) {
