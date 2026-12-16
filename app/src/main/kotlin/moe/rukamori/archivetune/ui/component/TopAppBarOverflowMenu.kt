@@ -79,12 +79,6 @@ fun TopAppBarOverflowMenu(
             contentColor = contentColor,
             onClick = remember(onSelect) { { onSelect(MainMenuDestination.Chat) } },
         )
-        OverflowAction(
-            label = stringResource(R.string.ouvir_juntos_title),
-            iconRes = R.drawable.queue_music,
-            contentColor = contentColor,
-            onClick = remember(onSelect) { { onSelect(MainMenuDestination.OuvirJuntos) } },
-        )
         OverflowMenuDivider()
         OverflowAction(
             label = stringResource(R.string.new_releases),

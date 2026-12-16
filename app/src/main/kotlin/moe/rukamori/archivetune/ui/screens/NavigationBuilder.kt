@@ -142,9 +142,6 @@ fun NavGraphBuilder.navigationBuilder(
     composable("chat") {
         ChatScreen(navController)
     }
-    composable("ouvir_juntos") {
-        OuvirJuntosScreen(navController)
-    }
     composable(
         route = "view_news/{newsId}",
         arguments =

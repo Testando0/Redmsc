@@ -245,10 +245,6 @@ class PlayerConnection(
         service.playQueue(queue)
     }
 
-    fun playQueue(queue: Queue, playWhenReady: Boolean) {
-        service.playQueue(queue, playWhenReady)
-    }
-
     fun startRadioSeamlessly() {
         service.startRadioSeamlessly()
     }
