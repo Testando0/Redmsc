@@ -606,7 +606,8 @@
     <string name="playback_login_refresh_required" translatable="false">Refresh YouTube Music login</string>
     <string name="playback_requires_youtube_music_login_refresh" translatable="false">Refresh your YouTube Music login, then return to ArchiveTune.</string>
     <string name="playback_error_unknown" translatable="false">Unknown error</string>
-    <string name="playback_error_no_internet" translatable="false">No network connection</string>
+    <string name="playback_error_no_internet">No network connection</string>
+    <string name="home_offline_downloads">Offline songs</string>
     <string name="playback_error_details" translatable="false">Details</string>
     <string name="playback_error_reporting_hint">Before reporting this issue in the support server or group, update to the latest release and try again.</string>
     <string name="playback_error_app_version" translatable="false">App version: %1$s (%2$d)</string>

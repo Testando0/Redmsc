@@ -1042,4 +1042,8 @@
     <string name="scheduled_backup_update_failed">Não foi possível salvar as configurações do backup programado</string>
     <string name="gatekeeper_connection_blocked">Conexão bloqueada pelo ArchiveTune Remote. Não foi possível verificar se este aplicativo é uma versão oficial do ArchiveTune. Instale uma versão oficial em https://github.com/rukamori/ArchiveTune ou https://t.me/ArchiveTuneGC.</string>
     <string name="enable_betterlyrics_portato">Ativar BetterLyrics Portato</string>
+    <string name="playback_error_no_internet">Sem conexão</string>
+    <string name="playback_error_hint_no_internet">Verifique seu Wi-Fi ou dados móveis e tente de novo.</string>
+    <string name="home_offline_downloads">Músicas offline</string>
+    <string name="playback_error_overline">Reprodução interrompida</string>
 </resources>

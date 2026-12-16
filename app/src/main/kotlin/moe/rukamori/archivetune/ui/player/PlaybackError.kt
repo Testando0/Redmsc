@@ -249,26 +249,6 @@ fun PlaybackErrorDialog(
                         )
                     }
                 }
-                val path: @Composable () -> Unit = {
-                    PlaybackErrorReveal(order = 1, animate = animate) {
-                        PlaybackSignalPath(
-                            sourceName = presentation?.name ?: stringResource(R.string.source),
-                            sourceIcon = presentation?.icon ?: R.drawable.music_note,
-                            step = step,
-                            connectionSkipped =
-                                source is PlaybackFailureSource.LocalFile ||
-                                    (source is PlaybackFailureSource.Module && source.offline),
-                            animate = animate,
-                        )
-                    }
-                }
-                val sourceCard: @Composable () -> Unit = {
-                    if (source != null && presentation != null) {
-                        PlaybackErrorReveal(order = 2, animate = animate) {
-                            PlaybackSourceCard(source = source, presentation = presentation)
-                        }
-                    }
-                }
                 val actions: @Composable (Modifier) -> Unit = { modifier ->
                     PlaybackErrorActions(
                         showLoginAction = showLoginAction,
@@ -279,71 +259,25 @@ fun PlaybackErrorDialog(
                     )
                 }
 
-                if (expandedLayout) {
-                    Row(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    ) {
-                        Column(modifier = Modifier.weight(0.5f)) {
-                            Column(
-                                modifier =
-                                    Modifier
-                                        .weight(1f, fill = false)
-                                        .verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(PlaybackErrorSectionGap),
-                            ) {
-                                header()
-                                path()
-                                sourceCard()
-                            }
-                            actions(Modifier.padding(top = 20.dp))
-                        }
-                        Column(
-                            modifier =
-                                Modifier
-                                    .weight(0.5f)
-                                    .verticalScroll(rememberScrollState()),
-                        ) {
-                            PlaybackErrorReveal(order = 3, animate = animate) {
-                                PlaybackErrorDiagnostics(
-                                    rows = detailRows,
-                                    causeChain = causeChain,
-                                    report = report,
-                                    copiedKey = copiedKey,
-                                    onCopy = onCopy,
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    Column(modifier = Modifier.padding(top = 24.dp, bottom = 20.dp)) {
-                        Column(
-                            modifier =
-                                Modifier
-                                    .weight(1f, fill = false)
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(horizontal = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(PlaybackErrorSectionGap),
-                        ) {
-                            header()
-                            path()
-                            sourceCard()
-                            PlaybackErrorReveal(order = 3, animate = animate) {
-                                PlaybackErrorDiagnostics(
-                                    rows = detailRows,
-                                    causeChain = causeChain,
-                                    report = report,
-                                    copiedKey = copiedKey,
-                                    onCopy = onCopy,
-                                )
-                            }
-                        }
-                        actions(
+                // Simple, user-facing notice only: header + actions.
+                // Internal diagnostics (signal path, source card, cause chain)
+                // are intentionally not shown to the user.
+                Column(modifier = Modifier.padding(top = 24.dp, bottom = 20.dp)) {
+                    Column(
+                        modifier =
                             Modifier
-                                .padding(horizontal = 20.dp)
-                                .padding(top = 16.dp),
-                        )
+                                .weight(1f, fill = false)
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(PlaybackErrorSectionGap),
+                    ) {
+                        header()
                     }
+                    actions(
+                        Modifier
+                            .padding(horizontal = 20.dp)
+                            .padding(top = 16.dp),
+                    )
                 }
             }
         }

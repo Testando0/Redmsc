@@ -70,6 +70,7 @@ import moe.rukamori.archivetune.innertube.utils.completed
 import moe.rukamori.archivetune.innertube.utils.hasYouTubeLoginCookie
 import moe.rukamori.archivetune.models.SimilarRecommendation
 import moe.rukamori.archivetune.models.toMediaMetadata
+import moe.rukamori.archivetune.network.NetworkMonitor
 import moe.rukamori.archivetune.podcast.PodcastPlaybackRequest
 import moe.rukamori.archivetune.utils.SavedAccount
 import moe.rukamori.archivetune.utils.SpeedDialPinType
@@ -213,6 +214,7 @@ class HomeViewModel
         private val loadPersonalizedQuickPicksUseCase: LoadPersonalizedQuickPicksUseCase,
         private val prepareCommunityHomePageUseCase: PrepareCommunityHomePageUseCase,
         private val loadCommunityPlaylistPreviewsUseCase: LoadCommunityPlaylistPreviewsUseCase,
+        private val networkMonitor: NetworkMonitor,
     ) : ViewModel() {
         private val isRefreshing = MutableStateFlow(false)
         private val isLoading = MutableStateFlow(false)
@@ -338,10 +340,47 @@ class HomeViewModel
                     isRefreshing to isLoadingMore
                 },
             ) { inputs, loadingState ->
-                inputs.toScreenState(
-                    isRefreshing = loadingState.first,
-                    isLoadingMore = loadingState.second,
-                )
+                inputs to loadingState
+            }.combine(
+                combine(networkMonitor.isOnline, database.downloadedSongs()) { isOnline, downloaded ->
+                    isOnline to downloaded
+                },
+            ) { (inputs, loadingState), (isOnline, downloaded) ->
+                if (!isOnline) {
+                    // Offline: home shows only songs available without internet.
+                    if (downloaded.isEmpty()) {
+                        HomeScreenState.Error(R.string.playback_error_no_internet)
+                    } else {
+                        HomeScreenState.Success(
+                            HomeUiState(
+                                quickPicks = ImmutableList.copyOf(downloaded),
+                                speedDialItems = ImmutableList.of(),
+                                forgottenFavorites = ImmutableList.of(),
+                                keepListening = ImmutableList.of(),
+                                similarRecommendations = ImmutableList.of(),
+                                accountPlaylists = ImmutableList.of(),
+                                homePage = null,
+                                remoteQuickPicks = null,
+                                communitySection = null,
+                                selectedChip = null,
+                                accountName = "",
+                                accountImageUrl = null,
+                                quickPicksMode = QuickPicks.LAST_LISTEN,
+                                quickPicksDisplayMode = inputs.preferences.quickPicksDisplayMode,
+                                showCategoryChips = false,
+                                showTonalBackdrop = inputs.preferences.showTonalBackdrop,
+                                isRefreshing = false,
+                                isLoadingMore = false,
+                                isOffline = true,
+                            ),
+                        )
+                    }
+                } else {
+                    inputs.toScreenState(
+                        isRefreshing = loadingState.first,
+                        isLoadingMore = loadingState.second,
+                    )
+                }
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),

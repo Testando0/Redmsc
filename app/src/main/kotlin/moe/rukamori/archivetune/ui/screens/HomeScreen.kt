@@ -387,7 +387,10 @@ private fun HomeContent(
                             contentType = "section_header",
                         ) {
                             HomeSectionHeader(
-                                title = stringResource(R.string.quick_picks),
+                                title =
+                                    stringResource(
+                                        if (uiState.isOffline) R.string.home_offline_downloads else R.string.quick_picks,
+                                    ),
                                 modifier = Modifier.animateItem(),
                             )
                         }
@@ -416,7 +419,10 @@ private fun HomeContent(
                             contentType = "section_header",
                         ) {
                             HomeSectionHeader(
-                                title = stringResource(R.string.quick_picks),
+                                title =
+                                    stringResource(
+                                        if (uiState.isOffline) R.string.home_offline_downloads else R.string.quick_picks,
+                                    ),
                                 modifier = Modifier.animateItem(),
                             )
                         }

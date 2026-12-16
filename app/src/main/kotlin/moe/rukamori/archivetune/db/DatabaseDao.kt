@@ -84,6 +84,10 @@ interface DatabaseDao {
     fun downloadedSongsList(): List<Song>
 
     @Transaction
+    @Query("SELECT song.* FROM song INNER JOIN format ON format.id = song.id WHERE song.isLocal = 0")
+    fun downloadedSongs(): Flow<List<Song>>
+
+    @Transaction
     @Query("SELECT * FROM song WHERE inLibrary IS NOT NULL ORDER BY rowId")
     fun songsByRowIdAsc(): Flow<List<Song>>
 
