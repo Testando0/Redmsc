@@ -173,6 +173,10 @@ class ChatRepository @Inject constructor(
         return result.user
     }
 
+    /** Token da sessão do chat, reaproveitado pelo "Ouvir juntos". */
+    suspend fun sessionToken(): String? =
+        context.dataStore.data.first()[tokenKey]?.takeIf { it.isNotBlank() }
+
     suspend fun logout() {
         context.dataStore.edit { it.remove(tokenKey); it.remove(userKey) }
     }
