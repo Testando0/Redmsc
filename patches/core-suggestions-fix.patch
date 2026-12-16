@@ -1,0 +1,140 @@
+diff --git a/src/main/kotlin/moe/rukamori/archivetune/innertube/YouTube.kt b/src/main/kotlin/moe/rukamori/archivetune/innertube/YouTube.kt
+index 7100a0b..c4a297e 100644
+--- a/src/main/kotlin/moe/rukamori/archivetune/innertube/YouTube.kt
++++ b/src/main/kotlin/moe/rukamori/archivetune/innertube/YouTube.kt
+@@ -277,28 +277,56 @@ object YouTube {
+     suspend fun searchSuggestions(query: String): Result<SearchSuggestions> =
+         runCatching {
+             val response = innerTube.getSearchSuggestions(WEB_REMIX, query).body<GetSearchSuggestionsResponse>()
++            // Collect from every section instead of assuming fixed
++            // positions: depending on the visitor bucket the server
++            // returns either searchSuggestionsSectionRenderer sections
++            // (queries first, items second) or one sectionListRenderer
++            // whose musicShelfRenderer mixes both renderer types.
++            val suggestionRenderers =
++                buildList {
++                    response.contents.orEmpty().forEach { section ->
++                        section.searchSuggestionsSectionRenderer
++                            ?.contents
++                            .orEmpty()
++                            .mapNotNullTo(this) { it.searchSuggestionRenderer }
++                        section.sectionListRenderer
++                            ?.contents
++                            .orEmpty()
++                            .forEach { shelf ->
++                                shelf.musicShelfRenderer
++                                    ?.contents
++                                    .orEmpty()
++                                    .mapNotNullTo(this) { it.searchSuggestionRenderer }
++                            }
++                    }
++                }
++            val itemRenderers =
++                buildList {
++                    response.contents.orEmpty().forEach { section ->
++                        section.searchSuggestionsSectionRenderer
++                            ?.contents
++                            .orEmpty()
++                            .mapNotNullTo(this) { it.musicResponsiveListItemRenderer }
++                        section.sectionListRenderer
++                            ?.contents
++                            .orEmpty()
++                            .forEach { shelf ->
++                                shelf.musicShelfRenderer
++                                    ?.contents
++                                    .orEmpty()
++                                    .mapNotNullTo(this) { it.musicResponsiveListItemRenderer }
++                            }
++                    }
++                }
+             SearchSuggestions(
+                 queries =
+-                    response.contents
+-                        ?.getOrNull(0)
+-                        ?.searchSuggestionsSectionRenderer
+-                        ?.contents
+-                        ?.mapNotNull { content ->
+-                            content.searchSuggestionRenderer
+-                                ?.suggestion
+-                                ?.runs
+-                                ?.joinToString(separator = "") { it.text }
+-                        }.orEmpty(),
++                    suggestionRenderers.map { renderer ->
++                        renderer.suggestion.runs.orEmpty().joinToString(separator = "") { it.text }
++                    },
+                 recommendedItems =
+-                    response.contents
+-                        ?.getOrNull(1)
+-                        ?.searchSuggestionsSectionRenderer
+-                        ?.contents
+-                        ?.mapNotNull {
+-                            it.musicResponsiveListItemRenderer?.let { renderer ->
+-                                SearchSuggestionPage.fromMusicResponsiveListItemRenderer(renderer)
+-                            }
+-                        }.orEmpty(),
++                    itemRenderers.mapNotNull { renderer ->
++                        SearchSuggestionPage.fromMusicResponsiveListItemRenderer(renderer)
++                    },
+             )
+         }
+ 
+diff --git a/src/main/kotlin/moe/rukamori/archivetune/innertube/models/MusicShelfRenderer.kt b/src/main/kotlin/moe/rukamori/archivetune/innertube/models/MusicShelfRenderer.kt
+index f010038..96224bc 100644
+--- a/src/main/kotlin/moe/rukamori/archivetune/innertube/models/MusicShelfRenderer.kt
++++ b/src/main/kotlin/moe/rukamori/archivetune/innertube/models/MusicShelfRenderer.kt
+@@ -23,6 +23,7 @@ data class MusicShelfRenderer(
+         val musicMultiRowListItemRenderer: MusicMultiRowListItemRenderer? = null,
+         val continuationItemRenderer: ContinuationItemRenderer? = null,
+         val musicTwoRowItemRenderer: MusicTwoRowItemRenderer? = null,
++        val searchSuggestionRenderer: SearchSuggestionsSectionRenderer.Content.SearchSuggestionRenderer? = null,
+     )
+ }
+ 
+diff --git a/src/main/kotlin/moe/rukamori/archivetune/innertube/models/SearchSuggestionsSectionRenderer.kt b/src/main/kotlin/moe/rukamori/archivetune/innertube/models/SearchSuggestionsSectionRenderer.kt
+index 1885d80..585c2f1 100644
+--- a/src/main/kotlin/moe/rukamori/archivetune/innertube/models/SearchSuggestionsSectionRenderer.kt
++++ b/src/main/kotlin/moe/rukamori/archivetune/innertube/models/SearchSuggestionsSectionRenderer.kt
+@@ -11,12 +11,12 @@ import kotlinx.serialization.Serializable
+ 
+ @Serializable
+ data class SearchSuggestionsSectionRenderer(
+-    val contents: List<Content>,
++    val contents: List<Content>? = null,
+ ) {
+     @Serializable
+     data class Content(
+-        val searchSuggestionRenderer: SearchSuggestionRenderer?,
+-        val musicResponsiveListItemRenderer: MusicResponsiveListItemRenderer?,
++        val searchSuggestionRenderer: SearchSuggestionRenderer? = null,
++        val musicResponsiveListItemRenderer: MusicResponsiveListItemRenderer? = null,
+     ) {
+         @Serializable
+         data class SearchSuggestionRenderer(
+diff --git a/src/main/kotlin/moe/rukamori/archivetune/innertube/models/response/GetSearchSuggestionsResponse.kt b/src/main/kotlin/moe/rukamori/archivetune/innertube/models/response/GetSearchSuggestionsResponse.kt
+index b84f726..409d484 100644
+--- a/src/main/kotlin/moe/rukamori/archivetune/innertube/models/response/GetSearchSuggestionsResponse.kt
++++ b/src/main/kotlin/moe/rukamori/archivetune/innertube/models/response/GetSearchSuggestionsResponse.kt
+@@ -9,13 +9,21 @@ package moe.rukamori.archivetune.innertube.models.response
+ 
+ import kotlinx.serialization.Serializable
+ import moe.rukamori.archivetune.innertube.models.SearchSuggestionsSectionRenderer
++import moe.rukamori.archivetune.innertube.models.SectionListRenderer
+ 
+ @Serializable
+ data class GetSearchSuggestionsResponse(
+-    val contents: List<Content>?,
++    val contents: List<Content>? = null,
+ ) {
+     @Serializable
+     data class Content(
+-        val searchSuggestionsSectionRenderer: SearchSuggestionsSectionRenderer,
++        // The server answers in one of two shapes depending on the
++        // visitor bucket: searchSuggestionsSectionRenderer sections, or a
++        // single sectionListRenderer wrapping a musicShelfRenderer with
++        // mixed suggestion and item renderers. Both must stay optional,
++        // otherwise decoding the second shape throws and the UI shows
++        // "Couldn't load suggestions" for every query.
++        val searchSuggestionsSectionRenderer: SearchSuggestionsSectionRenderer? = null,
++        val sectionListRenderer: SectionListRenderer? = null,
+     )
+ }
