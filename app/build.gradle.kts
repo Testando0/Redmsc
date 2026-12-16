@@ -29,7 +29,7 @@ val fallbackDataServerUrl = "archive-tune-admin-remote.vercel.app"
 val chatServerUrl =
     System.getenv("CHAT_SERVER_URL")?.trim()
         ?: localProperties.getProperty("CHAT_SERVER_URL")?.trim()
-        ?: "https://chatrm-n4l7.onrender.com"
+        ?: "https://chatrm-eqjs.onrender.com"
 val dataServerUrl =
     rootProject
         .file("DataServer.txt")
@@ -68,11 +68,11 @@ android {
     compileSdkMinor = 2
 
     defaultConfig {
-    applicationId = "com.Redzin.RedMusic"
+    applicationId = "moe.rukamori.archivetune"
         minSdk = 26
         targetSdk = 37
-        versionCode = 164
-        versionName = "Platinum"
+        versionCode = 144
+        versionName = "16.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
